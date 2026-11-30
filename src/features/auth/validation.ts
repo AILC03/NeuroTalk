@@ -10,6 +10,15 @@ function join(parts: string[]) {
   if (parts.length <= 1) return parts[0] ?? "";
   return `${parts.slice(0, -1).join(", ")} y ${parts[parts.length - 1]}`;
 }
+/** Reglas de la nueva contraseña; el backend aplica las mismas sin recortar. */
+export function validateNewPassword(password: string, confirmation: string): string | undefined {
+  if (!password) return "Escribe tu nueva contraseña.";
+  if (password.length < 12) return "Utiliza al menos 12 caracteres.";
+  if (utf8Length(password) > 72) return "La contraseña supera los 72 bytes permitidos. Prueba con menos caracteres.";
+  if (password !== confirmation) return "Las dos contraseñas no coinciden.";
+  return undefined;
+}
+
 export function validateCredentials(input: { name: string; email: string; password: string; acceptances?: Acceptances }, register: boolean): CredentialErrors {
   const errors: CredentialErrors = {};
   if (register && (!input.name.trim() || input.name.trim().length > 80)) errors.name = "Escribe un nombre de entre 1 y 80 caracteres.";

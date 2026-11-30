@@ -1,5 +1,20 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T15: confirmación de nueva contraseña y enlaces ambiguos
+
+`ResetPasswordScreen` atiende `?reset=`: pide la nueva contraseña dos veces, aplica las
+reglas de 12 caracteres y 72 bytes compartidas con el acceso, y al recibir 204 limpia la
+sesión local, avisa a las demás pestañas y vuelve al acceso sin iniciar sesión. Un token
+inválido, usado o vencido muestra un mensaje neutral y la opción de solicitar otro.
+
+`ActionConflictScreen` cubre los enlaces con `verify` y `reset` simultáneos o repetidos:
+no se consume ningún token y se explica por qué no se puede continuar. `Root` resuelve
+estas rutas públicas antes de decidir entre acceso y aplicación privada.
+
+**Comprobaciones ejecutadas:** `npm run typecheck` sin errores, `npm test` con 41
+pruebas aprobadas (1 nueva de validación de contraseña) y `npm run build:web` correcto.
+No se probó un enlace real ni el consumo de tokens en navegador.
+
 ## 2026-11-30 — T14: solicitud de recuperación de contraseña
 
 El acceso incorpora el modo «¿Olvidaste tu contraseña?»: valida el correo en el cliente

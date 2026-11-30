@@ -4,6 +4,9 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { AuthProvider, useAuth } from "./src/features/auth/AuthProvider";
 import { AuthScreen } from "./src/features/auth/AuthScreen";
+import { ActionConflictScreen } from "./src/features/auth/ActionConflictScreen";
+import { ResetPasswordScreen } from "./src/features/auth/ResetPasswordScreen";
+import { useActionLink } from "./src/navigation/useActionLink";
 import { HomeScreen } from "./src/features/home/HomeScreen";
 import { LibraryScreen } from "./src/features/scenarios/LibraryScreen";
 import { DetailScreen } from "./src/features/scenarios/DetailScreen";
@@ -61,7 +64,13 @@ function PrivateApp() {
     </View>
   </Shell>;
 }
-function Root() { const auth = useAuth(); return auth.initializing ? <Loading label="Preparando NeuroTalk…" /> : auth.user ? <PrivateApp key={auth.user.id} /> : <AuthScreen />; }
+function Root() {
+  const auth = useAuth();
+  const { link, dismiss } = useActionLink();
+  if (link?.kind === "conflict") return <ActionConflictScreen reason={link.reason} onDone={dismiss} />;
+  if (link?.kind === "reset") return <ResetPasswordScreen token={link.token} onDone={dismiss} />;
+  return auth.initializing ? <Loading label="Preparando NeuroTalk…" /> : auth.user ? <PrivateApp key={auth.user.id} /> : <AuthScreen />;
+}
 export default function App() {
   return <SafeAreaProvider><SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}><StatusBar style="dark" /><AuthProvider><Root /></AuthProvider></SafeAreaView></SafeAreaProvider>;
 }

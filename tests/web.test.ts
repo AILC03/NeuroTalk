@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ApiError, createHttpClient } from "../src/lib/http";
 import { parseRoute, serializeRoute } from "../src/navigation/location";
-import { validateCredentials, utf8Length } from "../src/features/auth/validation";
+import { validateCredentials, validateNewPassword, utf8Length } from "../src/features/auth/validation";
 
 test("rutas web preservan pantalla e identificador sin datos personales", () => {
   const id = "12345678-1234-4234-8234-123456789abc";
@@ -58,6 +58,13 @@ test("HTTP detecta timeout y conserva un error recuperable para idempotencia", a
     init?.signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
   }) });
   await assert.rejects(client("/resource"), { code: "REQUEST_TIMEOUT", status: 0 });
+});
+test("la nueva contraseña respeta longitud, bytes y confirmación", () => {
+  assert.equal(validateNewPassword("Solo-Prueba-2026", "Solo-Prueba-2026"), undefined);
+  assert.match(validateNewPassword("", "") ?? "", /Escribe tu nueva contraseña/);
+  assert.match(validateNewPassword("corta", "corta") ?? "", /al menos 12 caracteres/);
+  assert.match(validateNewPassword("á".repeat(37), "á".repeat(37)) ?? "", /72 bytes/);
+  assert.match(validateNewPassword("Solo-Prueba-2026", "Otra-Prueba-2026") ?? "", /no coinciden/);
 });
 test("HTTP acepta un 202 sin cuerpo y sigue rechazando contenido inválido", async () => {
   const accepted = createHttpClient({ baseUrl: "http://localhost:3018", web: true, fetchImpl: async () => new Response(null, { status: 202 }) });

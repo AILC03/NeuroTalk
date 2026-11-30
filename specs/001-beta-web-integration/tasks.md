@@ -186,12 +186,16 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     correo localmente y muestra un mensaje genérico que no confirma entrega ni
     existencia. Los errores del backend se muestran con su mensaje seguro.
 
-- [ ] **T15 — Confirmación de nueva contraseña.**
+- [x] **T15 — Confirmación de nueva contraseña.**
   - Dependencias: T12, T14.
   - RF: RF-04, RF-16–18.
   - Pruebas: confirmación de contraseña, 12 caracteres/72 bytes, token inválido y reset exitoso.
   - **Hecho cuando:** éxito limpia sesión/datos privados y vuelve al acceso sin login
     automático, sin persistir token/contraseña; cierre común con commit `feat`.
+  - **Cierre (30/11/2026):** pantalla pública desde `?reset=`, con confirmación de
+    contraseña, reglas 12/72 compartidas con el acceso, mensaje neutral para enlace
+    inválido y, al completar, limpieza de sesión y aviso a otras pestañas. `Root` maneja
+    también los enlaces ambiguos sin consumir tokens.
 
 ## D. Prácticas y conversación
 

@@ -1,5 +1,5 @@
-import { useId, type ReactNode } from "react";
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from "react-native";
+import { useEffect, useId, useRef, type ComponentRef, type ReactNode } from "react";
+import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from "react-native";
 import { ArrowLeft, ArrowRight, BriefcaseBusiness, Check, GraduationCap, House, Sparkles } from "./icons";
 import { colors, categoryColors } from "../theme/tokens";
 import type { Category } from "../lib/types";
@@ -50,17 +50,34 @@ export function Notice({ children, error = false }: { children: ReactNode; error
 export function Checkbox({ label, description, checked, onChange, disabled = false, error }: {
   label: string; description?: string; checked: boolean; onChange: (checked: boolean) => void; disabled?: boolean; error?: boolean;
 }) {
-  return <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked, disabled }} aria-checked={checked} disabled={disabled}
-    onPress={() => onChange(!checked)} style={{ flexDirection: "row", alignItems: "flex-start", gap: 12, paddingVertical: 6, opacity: disabled ? 0.6 : 1 }}>
-    <View style={{ width: 24, height: 24, borderRadius: 7, borderWidth: 2, borderColor: error ? colors.danger : checked ? colors.green : colors.border,
-      backgroundColor: checked ? colors.green : "white", alignItems: "center", justifyContent: "center", marginTop: 2 }}>
-      {checked ? <Check size={15} color="white" strokeWidth={3} /> : null}
-    </View>
-    <View style={{ flex: 1, gap: 4 }}>
-      <Text style={ui.body}>{label}</Text>
-      {description ? <Text style={ui.muted}>{description}</Text> : null}
-    </View>
-  </Pressable>;
+  const ref = useRef<ComponentRef<typeof View>>(null);
+  // En web, React Native Web no activa el Pressable con Espacio; el patrón ARIA sí lo exige.
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
+    const node = ref.current as unknown as HTMLElement | null;
+    if (!node?.addEventListener) return;
+    const handler = (event: Event) => {
+      const key = (event as KeyboardEvent).key;
+      if (key !== " " && key !== "Spacebar") return;
+      event.preventDefault();
+      if (!disabled) onChange(!checked);
+    };
+    node.addEventListener("keydown", handler);
+    return () => node.removeEventListener("keydown", handler);
+  }, [checked, disabled, onChange]);
+  return <View ref={ref}>
+    <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked, disabled }} aria-checked={checked} disabled={disabled}
+      onPress={() => onChange(!checked)} style={{ flexDirection: "row", alignItems: "flex-start", gap: 12, paddingVertical: 6, opacity: disabled ? 0.6 : 1 }}>
+      <View style={{ width: 24, height: 24, borderRadius: 7, borderWidth: 2, borderColor: error ? colors.danger : checked ? colors.green : colors.border,
+        backgroundColor: checked ? colors.green : "white", alignItems: "center", justifyContent: "center", marginTop: 2 }}>
+        {checked ? <Check size={15} color="white" strokeWidth={3} /> : null}
+      </View>
+      <View style={{ flex: 1, gap: 4 }}>
+        <Text style={ui.body}>{label}</Text>
+        {description ? <Text style={ui.muted}>{description}</Text> : null}
+      </View>
+    </Pressable>
+  </View>;
 }
 export function Loading({ label = "Cargando…" }: { label?: string }) { return <View style={{ padding: 32, alignItems: "center", gap: 12 }}><ActivityIndicator accessibilityLabel={label} color={colors.green} /><Text style={ui.muted}>{label}</Text></View>; }
 export function Empty({ title, description }: { title: string; description: string }) { return <Card><Text style={ui.heading}>{title}</Text><Text style={ui.muted}>{description}</Text></Card>; }

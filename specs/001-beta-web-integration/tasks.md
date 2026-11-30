@@ -338,13 +338,18 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     autenticación del backend hace fallar una corrida combinada. Ambas suites aprobaron
     por separado con el backend en `SIMULATED`.
 
-- [ ] **T26 — Recorrido de accesibilidad y web estrecha.**
+- [x] **T26 — Recorrido de accesibilidad y web estrecha.**
   - Dependencias: T25.
   - RF: RF-01–50 según flujo; RNF-01–02, RNF-05–06.
   - Pruebas: 1366×900 y 390×844, teclado, foco, errores por campo, avisos sin depender
     solo del color, texto no confiable y ausencia de desbordamiento impeditivo.
   - **Hecho cuando:** cada comprobación tiene resultado registrado y los fallos se
     corrigen en tareas separadas si requieren más trabajo; cierre común con commit `test`.
+  - **Cierre (30/11/2026):** `e2e/accessibility.spec.ts` (2 casos, ambos aprobados) verifica
+    foco por Tab, errores con `aria-invalid`, casillas activables con Espacio y Enter,
+    chat operable con teclado y ausencia de desbordamiento a 390 y 1366 px. **Defecto
+    corregido:** React Native Web no activaba la casilla con Espacio; ahora se maneja el
+    `keydown` web sin depender solo del color.
 
 - [ ] **T27 — Verificación automatizada y revisión de seguridad.**
   - Dependencias: T26.

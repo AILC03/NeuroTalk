@@ -1,5 +1,23 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T26: accesibilidad y web estrecha (E2E real)
+
+Se añadió `e2e/accessibility.spec.ts` con dos casos, ambos aprobados en Edge headless:
+
+- Registro a 390×844: foco por Tab con etiqueta accesible, errores por campo con
+  `aria-invalid`, mensaje específico de consentimientos faltantes, casillas activadas con
+  Espacio y ausencia de desbordamiento horizontal.
+- Chat a 1366×900: texto escrito con teclado, envío con Enter sobre el botón enfocado,
+  mensaje visible, aviso textual del proveedor y sin desbordamiento.
+
+**Defecto encontrado y corregido:** las casillas no se activaban con Espacio, solo con
+Enter. React Native Web no aplica el patrón ARIA por sí solo, así que `Checkbox` ahora
+escucha `keydown` en web y respeta `disabled`. Enter sigue funcionando.
+
+Total acumulado de E2E: 9 casos aprobados por suite (2 generales + 5 de sesión + 2 de
+accesibilidad). Cada suite se ejecuta con su propio backend por el límite de autenticación.
+No es una prueba Android ni valida cookies entre dominios.
+
 ## 2026-11-30 — T25: suites E2E separadas y aislamiento verificado
 
 Se comprobaron las tres guardias del backend de pruebas: sin `TEST_DATABASE_URL`, con una

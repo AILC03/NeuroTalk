@@ -8,6 +8,7 @@
     "test:e2e": "playwright test",
     "test:e2e:web": "playwright test e2e/web.spec.ts",
     "test:e2e:session": "playwright test e2e/session.spec.ts",
+    "test:e2e:a11y": "playwright test e2e/accessibility.spec.ts",
     "start": "expo start",
     "android": "expo start --android",
     "web": "expo start --web",

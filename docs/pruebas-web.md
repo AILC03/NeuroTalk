@@ -41,6 +41,7 @@ npm run db:migrate:test
 ```powershell
 npm run test:e2e:web                  # recorrido general
 npm run test:e2e:session              # sesión, enlaces y dos pestañas
+npm run test:e2e:a11y                 # teclado, errores por campo y desbordamiento
 ```
 
 Cada comando arranca su propio backend. **No encadenar ambas suites en un solo proceso**:
@@ -59,6 +60,7 @@ no una prueba Android**.
 | --- | --- |
 | `e2e/web.spec.ts` | Recorrido general: registro con consentimientos, acceso, escenario, conversación, pausa, recarga, cierre, resultado, historial, borrado y cuenta. También formulario y búsqueda en ancho estrecho. |
 | `e2e/session.spec.ts` | Dos pestañas del mismo contexto: recarga simultánea, cierre remoto, enlaces ambiguos, token inválido y enlace público con sesión activa. |
+| `e2e/accessibility.spec.ts` | Registro con teclado (incluido Espacio en las casillas), errores por campo con `aria-invalid`, avisos textuales, chat operable con teclado y ausencia de desbordamiento horizontal a 390 y 1366 px. |
 | `e2e/support.ts` | Alta, acceso y limpieza de cuentas ficticias (`*@example.test`). |
 
 Cada caso elimina su cuenta en `finally`; si el registro no llegó a completarse, la

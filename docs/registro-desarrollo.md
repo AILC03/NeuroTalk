@@ -1,5 +1,19 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T12: captura y limpieza de enlaces de correo
+
+`src/navigation/actionLink.ts` interpreta `?verify=` y `?reset=` sin consumir nada:
+rechaza enlaces con ambos parámetros o con uno repetido, ignora valores vacíos y
+mantiene ruta y hash al limpiar la URL. `useActionLink` captura el enlace una sola vez
+y lo retira de la barra de direcciones antes de mostrar la pantalla, de modo que el
+token no queda en el hash, en `history.state` ni en almacenamiento.
+
+El montaje en `Root` se hará junto con las pantallas de verificación (T13) y
+restablecimiento (T15), para no introducir una pantalla provisional.
+
+**Comprobaciones ejecutadas:** `npm run typecheck` sin errores y `npm test` con 40
+pruebas aprobadas (4 nuevas). No se abrió un enlace real en navegador.
+
 ## 2026-11-30 — T11: perfil, verificación de correo y revocación de IA
 
 El perfil muestra la zona horaria, el estado del correo y la vigencia del consentimiento

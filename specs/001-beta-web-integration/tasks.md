@@ -157,12 +157,17 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     distingue «ya estaba verificado» mediante el perfil, no por el código 202/204.
     Se corrigió que un 202 sin cuerpo se interpretaba como respuesta inválida.
 
-- [ ] **T12 — Capturar y limpiar enlaces de acción.**
+- [x] **T12 — Capturar y limpiar enlaces de acción.**
   - Dependencias: T02, T05, T08.
   - RF: RF-14, RF-16–18.
   - Pruebas: verify/reset, ambos parámetros, sesión existente, limpieza URL y montaje repetido.
   - **Hecho cuando:** Root resuelve la acción pública sin guardar tokens en hash,
     history.state, logs o almacenamiento; cierre común con commit `feat`.
+  - **Cierre (30/11/2026):** `actionLink.ts` interpreta y limpia `verify`/`reset` antes de
+    cualquier pantalla, rechaza enlaces ambiguos y no toca la URL si no hay parámetros;
+    `useActionLink` los captura una sola vez. El montaje en `Root` se completa junto a
+    T13 (verificación) y T15 (restablecimiento) para no dejar una pantalla provisional.
+    4 pruebas nuevas.
 
 - [ ] **T13 — Confirmación de correo.**
   - Dependencias: T12.

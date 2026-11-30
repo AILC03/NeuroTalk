@@ -9,6 +9,11 @@ async function registerAndLogin(page: Page, email: string, enter = false) {
   await page.getByRole("textbox", { name: "Nombre para mostrar", exact: true }).fill("Usuario Web");
   await page.getByRole("textbox", { name: "Correo electrónico", exact: true }).fill(email);
   await page.getByLabel("Contraseña", { exact: true }).fill(password);
+  for (const label of ["Aviso de privacidad (beta-1)", "Procesamiento con IA", "Mayoría de edad"]) {
+    const checkbox = page.getByRole("checkbox", { name: label, exact: true });
+    await checkbox.click();
+    await expect(checkbox).toHaveAttribute("aria-checked", "true");
+  }
   await page.getByRole("button", { name: "Crear cuenta", exact: true }).click();
   await expect(page.getByText(/Cuenta creada/)).toBeVisible();
   await page.getByLabel("Contraseña", { exact: true }).fill(password);

@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from "react-native";
-import { ArrowLeft, ArrowRight, BriefcaseBusiness, GraduationCap, House, Sparkles } from "./icons";
+import { ArrowLeft, ArrowRight, BriefcaseBusiness, Check, GraduationCap, House, Sparkles } from "./icons";
 import { colors, categoryColors } from "../theme/tokens";
 import type { Category } from "../lib/types";
 import { categoryLabel } from "../lib/format";
@@ -46,6 +46,21 @@ export function Field({ label, hint, error, ...props }: TextInputProps & { label
 }
 export function Notice({ children, error = false }: { children: ReactNode; error?: boolean }) {
   return <View accessibilityRole={error ? "alert" : undefined} accessibilityLiveRegion="polite" style={{ padding: 15, borderRadius: 16, backgroundColor: error ? colors.dangerSoft : colors.mint }}><Text style={{ color: error ? colors.danger : colors.greenDark, fontSize: 14, lineHeight: 21 }}>{children}</Text></View>;
+}
+export function Checkbox({ label, description, checked, onChange, disabled = false, error }: {
+  label: string; description?: string; checked: boolean; onChange: (checked: boolean) => void; disabled?: boolean; error?: boolean;
+}) {
+  return <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityState={{ checked, disabled }} aria-checked={checked} disabled={disabled}
+    onPress={() => onChange(!checked)} style={{ flexDirection: "row", alignItems: "flex-start", gap: 12, paddingVertical: 6, opacity: disabled ? 0.6 : 1 }}>
+    <View style={{ width: 24, height: 24, borderRadius: 7, borderWidth: 2, borderColor: error ? colors.danger : checked ? colors.green : colors.border,
+      backgroundColor: checked ? colors.green : "white", alignItems: "center", justifyContent: "center", marginTop: 2 }}>
+      {checked ? <Check size={15} color="white" strokeWidth={3} /> : null}
+    </View>
+    <View style={{ flex: 1, gap: 4 }}>
+      <Text style={ui.body}>{label}</Text>
+      {description ? <Text style={ui.muted}>{description}</Text> : null}
+    </View>
+  </Pressable>;
 }
 export function Loading({ label = "Cargando…" }: { label?: string }) { return <View style={{ padding: 32, alignItems: "center", gap: 12 }}><ActivityIndicator accessibilityLabel={label} color={colors.green} /><Text style={ui.muted}>{label}</Text></View>; }
 export function Empty({ title, description }: { title: string; description: string }) { return <Card><Text style={ui.heading}>{title}</Text><Text style={ui.muted}>{description}</Text></Card>; }

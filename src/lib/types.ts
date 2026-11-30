@@ -59,6 +59,8 @@ export interface PracticeFilters {
   scenarioId?: string; provider?: Provider; from?: string; to?: string;
 }
 export interface UserConsent { type: ConsentType; policyVersion: string; acceptedAt: string; revokedAt: string | null }
+/** Aceptaciones enviadas al registro; el backend exige las tres en `true`. */
+export interface Acceptances { privacyNotice: boolean; aiProcessing: boolean; adultDeclaration: boolean }
 export interface StatisticsCount { practices: number; seconds: number }
 export interface StatisticsDay extends StatisticsCount { date: string }
 export interface StatisticsCategory extends StatisticsCount { category: Category }

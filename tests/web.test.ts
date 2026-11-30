@@ -15,10 +15,19 @@ test("rutas desconocidas y entradas inválidas vuelven a inicio", () => {
 });
 test("formulario identifica cada campo inválido y cuenta bytes sin registrar la contraseña", () => {
   const invalid = validateCredentials({ name: " ", email: "incorrecto", password: "corta" }, true);
-  assert.deepEqual(Object.keys(invalid).sort(), ["email", "name", "password"]);
+  assert.deepEqual(Object.keys(invalid).sort(), ["acceptances", "email", "name", "password"]);
   assert.equal(utf8Length("á😀"), 6);
   assert.ok(validateCredentials({ name: "Prueba", email: "prueba@example.test", password: "á".repeat(37) }, true).password);
-  assert.deepEqual(validateCredentials({ name: "Prueba", email: " prueba@example.test ", password: "Solo-Prueba-2026" }, true), {});
+  const accepted = { privacyNotice: true, aiProcessing: true, adultDeclaration: true };
+  assert.deepEqual(validateCredentials({ name: "Prueba", email: " prueba@example.test ", password: "Solo-Prueba-2026", acceptances: accepted }, true), {});
+});
+test("el registro exige las tres aceptaciones y nombra las que faltan", () => {
+  const valid = { name: "Prueba", email: "prueba@example.test", password: "Solo-Prueba-2026", acceptances: { privacyNotice: true, aiProcessing: true, adultDeclaration: true } };
+  assert.deepEqual(validateCredentials(valid, true), {});
+  const partial = validateCredentials({ ...valid, acceptances: { privacyNotice: true, aiProcessing: false, adultDeclaration: false } }, true);
+  assert.equal(partial.acceptances, "Para crear tu cuenta debes aceptar el procesamiento con IA y la declaración de mayoría de edad.");
+  assert.match(validateCredentials({ ...valid, acceptances: undefined }, true).acceptances ?? "", /aviso de privacidad, el procesamiento con IA y la declaración/);
+  assert.deepEqual(validateCredentials(valid, false), {});
 });
 test("HTTP web envía cookie/CSRF y Bearer solo si se proporciona", async () => {
   const client = createHttpClient({ baseUrl: "http://localhost:3018/api/v1", web: true, fetchImpl: async (_url, init) => {

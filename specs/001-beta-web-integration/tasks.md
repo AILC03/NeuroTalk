@@ -135,12 +135,16 @@ implementación, llamadas a producción o cambios del repositorio hermano.
 
 ## C. Registro, perfil y correo
 
-- [ ] **T10 — Consentimientos explícitos en registro.**
+- [x] **T10 — Consentimientos explícitos en registro.**
   - Dependencias: T03, T05, T08.
   - RF: RF-01–04, RF-49.
   - Pruebas: casillas desmarcadas, aceptación parcial, teclado, payload real y alta sin login.
   - **Hecho cuando:** avisos aprobados visibles y tres aceptaciones enviadas según el
     formulario; contraseña sin trim/truncamiento; cierre común con commit `feat`.
+  - **Cierre (30/11/2026):** tres casillas desmarcadas con los textos `beta-1`, error que
+    nombra las aceptaciones faltantes, advertencia de datos ficticios y envío de
+    `acceptances` al backend. Validación cubierta con pruebas unitarias; la comprobación
+    en navegador queda pendiente de la base E2E (ver T09/T25).
 
 - [ ] **T11 — Perfil, verificación y revocación.**
   - Dependencias: T03, T08.

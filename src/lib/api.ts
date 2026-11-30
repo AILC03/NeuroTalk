@@ -5,6 +5,7 @@ import { clearPendingSends, uncertainSends } from "./pending";
 import { ApiError, createHttpClient } from "./http";
 import { createSession } from "./session";
 import { createSessionCoordinator } from "./sessionCoordinator";
+import type { Acceptances } from "./types";
 export { ApiError } from "./http";
 
 export interface User {
@@ -74,7 +75,7 @@ export async function clearLocalSession() { await session.clear(); }
 
 export const api = {
   health: () => request<{ status: string; mode: string }>("/health"),
-  register: (displayName: string, email: string, password: string) => request<{ user: User }>("/auth/register", "POST", { displayName, email, password }),
+  register: (displayName: string, email: string, password: string, acceptances: Acceptances) => request<{ user: User }>("/auth/register", "POST", { displayName, email, password, acceptances }),
   async login(email: string, password: string) {
     const result = await request<Tokens & { user: User }>("/auth/login", "POST", { email, password, platform: web ? "web" : "android" });
     await session.save(result);

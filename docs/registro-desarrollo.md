@@ -1,5 +1,18 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T10: consentimientos explícitos en el registro
+
+El formulario de registro muestra tres casillas desmarcadas con los textos aprobados
+(`beta-1`): aviso de privacidad, procesamiento con IA —incluyendo que el contenido se
+envía a Google y que puede contener errores— y declaración de mayoría de edad. Si falta
+alguna, el error nombra exactamente cuáles; las tres viajan en `acceptances` al backend.
+Se añadió la advertencia de datos ficticios y un componente de casilla accesible.
+
+`npm run typecheck` sin errores, `npm test` con 35 pruebas aprobadas (1 nueva de
+validación) y `npm run build:web` correcto. El guion E2E ahora marca las tres casillas,
+pero **no se ejecutó**: el entorno no tiene `TEST_DATABASE_URL` local con sufijo `_test`
+y el servidor E2E se niega a arrancar sin él. La comprobación en navegador sigue pendiente.
+
 ## 2026-11-30 — T08: restauración, avisos y limpieza de la sesión privada
 
 `AuthProvider` ahora usa una generación de identidad: al iniciar o cerrar sesión se

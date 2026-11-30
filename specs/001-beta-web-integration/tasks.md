@@ -92,12 +92,15 @@ implementación, llamadas a producción o cambios del repositorio hermano.
 
 ## B. Sesión web
 
-- [ ] **T06 — Extraer sesión en memoria e invalidación.**
+- [x] **T06 — Extraer sesión en memoria e invalidación.**
   - Dependencias: T05.
   - RF: RF-05–09, RF-17, RF-34.
   - Pruebas: single-flight, un solo replay, UUID/cuerpo estables, epoch y respuesta tardía.
   - **Hecho cuando:** un 401 confirmado limpia sesión y red/timeout no se interpreta
     como revocación; lógica testeable sin módulos nativos; cierre común con commit `refactor`.
+  - **Cierre (30/11/2026):** `src/lib/session.ts` concentra access en memoria, renovación
+    única, un solo reintento, epoch de sesión y almacenamiento inyectable. 5 pruebas
+    nuevas; typecheck, 27 pruebas y exportación web correctos.
 
 - [ ] **T07 — Coordinar sesión entre pestañas.**
   - Dependencias: T06.

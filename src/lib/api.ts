@@ -3,6 +3,7 @@ import * as SecureStore from "expo-secure-store";
 import type { CreatePractice, Message, Page, Practice, PracticeResult, Reply, Scenario, SentMessage, UserConsent } from "./types";
 import { clearPendingSends, uncertainSends } from "./pending";
 import { ApiError, createHttpClient } from "./http";
+import { createSession } from "./session";
 export { ApiError } from "./http";
 
 export interface User {
@@ -32,61 +33,36 @@ const base = (() => {
 })();
 const http = createHttpClient({ baseUrl: base, web });
 const refreshKey = "neurotalk.refresh";
-let accessToken: string | undefined;
-let renewal: Promise<void> | undefined;
 const expiredListeners = new Set<() => void>();
 export function onSessionExpired(listener: () => void) { expiredListeners.add(listener); return () => { expiredListeners.delete(listener); }; }
 
-async function request<T>(path: string, method = "GET", body?: unknown, authenticated = false): Promise<T> {
-  return http<T>(path, method, body, authenticated ? accessToken : undefined);
+const session = createSession({
+  web,
+  request: (path, method, body, token) => http(path, method, body, token),
+  store: web ? undefined : {
+    read: async () => (await SecureStore.getItemAsync(refreshKey)) ?? undefined,
+    write: (value) => SecureStore.setItemAsync(refreshKey, value),
+    clear: () => SecureStore.deleteItemAsync(refreshKey),
+  },
+  onClear: clearPendingSends,
+  onExpired: () => expiredListeners.forEach((listener) => listener()),
+});
+
+async function request<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  return http<T>(path, method, body, undefined);
 }
 
-async function saveTokens(tokens: Tokens) {
-  if (!web && tokens.refreshToken) await SecureStore.setItemAsync(refreshKey, tokens.refreshToken);
-  accessToken = tokens.accessToken;
-}
+const authorized = session.authorized;
+async function refresh() { return session.refresh(); }
 
-export async function clearLocalSession() {
-  accessToken = undefined;
-  clearPendingSends();
-  if (!web) await SecureStore.deleteItemAsync(refreshKey);
-}
-
-async function refresh() {
-  if (!renewal) {
-    renewal = (async () => {
-      const refreshToken = web ? undefined : await SecureStore.getItemAsync(refreshKey);
-      if (!web && !refreshToken) throw new ApiError("Inicia sesión.", 401, "UNAUTHENTICATED");
-      const tokens = await request<Tokens>("/auth/refresh", "POST", { platform: web ? "web" : "android", ...(refreshToken ? { refreshToken } : {}) });
-      await saveTokens(tokens);
-    })().finally(() => { renewal = undefined; });
-  }
-  return renewal;
-}
-
-async function authorized<T>(path: string, method = "GET", body?: unknown): Promise<T> {
-  try { return await request<T>(path, method, body, true); }
-  catch (error) {
-    if (!(error instanceof ApiError) || error.status !== 401) throw error;
-    try {
-      await refresh();
-      return await request<T>(path, method, body, true);
-    } catch (failure) {
-      if (failure instanceof ApiError && failure.status === 401) {
-        await clearLocalSession();
-        expiredListeners.forEach((listener) => listener());
-      }
-      throw failure;
-    }
-  }
-}
+export async function clearLocalSession() { await session.clear(); }
 
 export const api = {
   health: () => request<{ status: string; mode: string }>("/health"),
   register: (displayName: string, email: string, password: string) => request<{ user: User }>("/auth/register", "POST", { displayName, email, password }),
   async login(email: string, password: string) {
     const result = await request<Tokens & { user: User }>("/auth/login", "POST", { email, password, platform: web ? "web" : "android" });
-    await saveTokens(result);
+    await session.save(result);
     return result.user;
   },
   async restore(): Promise<User | null> {

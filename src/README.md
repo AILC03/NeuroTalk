@@ -4,7 +4,7 @@ Alcance actual: **web para Avance 2**. La base compartida móvil se conserva, pe
 
 El cliente Expo Android/web consume REST del backend; no accede directamente a PostgreSQL ni a proveedores de IA.
 
-- `lib/`: contrato REST tipado, validaciones mínimas de respuesta, formato y sesión.
+- `lib/`: contrato REST tipado, validaciones mínimas de respuesta, sesión y formato.
 - `theme/`: paleta visual compartida.
 - `components/`: controles y contenedor responsive.
 - `hooks/`: carga y recarga asíncrona protegida contra respuestas antiguas.

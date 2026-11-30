@@ -1,5 +1,20 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T06: sesión extraída, renovación única e invalidación
+
+Se creó `src/lib/session.ts` con la lógica de sesión independiente de módulos nativos:
+access token solo en memoria, una renovación única, un solo reintento tras 401, descarte
+de tokens de una sesión ya limpiada (epoch) y almacenamiento de refresh inyectable. La
+fachada `src/lib/api.ts` conserva sus métodos y usa ese módulo.
+
+Un 401 confirmado limpia la sesión y notifica; un fallo de red o un timeout no se
+interpretan como revocación. Si la sesión se cierra mientras una renovación está en
+curso, los tokens resultantes se descartan y no se reintenta con ellos.
+
+**Comprobaciones ejecutadas:** `npm run typecheck` sin errores, `npm test` con 27
+pruebas aprobadas (5 nuevas) y `npm run build:web` correcto (exportación en `dist`).
+No se probaron cookies reales ni la coordinación entre pestañas, que corresponde a T07.
+
 ## 2026-11-30 — T03: textos de consentimiento aprobados
 
 Se creó `docs/avisos-consentimiento.md` con los tres textos aprobados para el registro

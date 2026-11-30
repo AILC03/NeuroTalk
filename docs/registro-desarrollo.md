@@ -1,5 +1,88 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — Tareas SDD y commit individual obligatorio
+
+Se creó `specs/001-beta-web-integration/tasks.md` con dependencias, RF, pruebas,
+criterios de cierre y bloqueos. Por petición del responsable, cada tarea terminada
+debe cerrarse con su propio commit, incluyendo pruebas/documentación y checkbox,
+mediante staging selectivo que no incorpore cambios ajenos. No se autoriza push
+ni despliegue por esta regla. Las tareas mayores deberán subdividirse antes de ejecutar.
+
+Todas las tareas siguen pendientes. No se implementó código, no se ejecutaron
+pruebas ni se creó ningún commit durante esta actividad documental.
+
+## 2026-11-30 — Aprobación del plan técnico de la beta web
+
+El responsable aprobó `specs/001-beta-web-integration/plan.md`. Se actualizó su
+estado sin cerrar las dudas pendientes ni autorizar por ello implementación,
+despliegues o pruebas contra producción. El siguiente artefacto del proceso es
+`tasks.md`, con las dependencias y bloqueos explícitos. No se modificó código
+ni se ejecutaron pruebas en esta actividad documental.
+
+## 2026-11-30 — Spec aprobada y propuesta de plan técnico de la beta web
+
+El responsable aprobó `specs/001-beta-web-integration/spec.md` y solicitó continuar
+con el plan. Se registró la aprobación sin dar por resueltas sus seis dudas abiertas.
+Se redactó `specs/001-beta-web-integration/plan.md` con diagnóstico del cliente,
+módulos, contratos, decisiones/alternativas, sesión entre pestañas, consultas
+acotadas, estrategia de pruebas y cobertura por RF.
+
+La revisión de rutas locales del backend confirmó aceptaciones obligatorias,
+revocación de consentimiento y POST/retry de feedback; las rutas revisadas no
+incluyen GET de feedback ni reaceptación de IA. Estos hallazgos no certifican el
+despliegue. Las propuestas sobre espera agotada, enlaces y avisos siguen sujetas
+a clarificación/aprobación antes de implementar sus partes.
+
+No se implementó código, no se ejecutaron pruebas ni se hicieron llamadas al
+backend. No se modificó el repositorio hermano ni se iniciaron herramientas nativas.
+
+## 2026-11-30 — Borrador de spec de integración web de la beta
+
+Se redactó `specs/001-beta-web-integration/spec.md` antes del diseño técnico y la
+implementación, corrigiendo el orden del trabajo solicitado. Contiene historias,
+50 requisitos funcionales en EARS, requisitos no funcionales, casos límite,
+fuera de alcance, criterios de cierre y dudas para clarificación. Sigue pendiente
+de aprobación; el plan previo es únicamente una propuesta de proceso.
+
+Se revisaron las siete specs de entrega del backend, la guía, el contrato REST y
+el documento de sesión web. Gemini predeterminado, respaldo automático identificado,
+bloqueo sin respaldo y feedback manual se tomaron de las decisiones documentadas.
+Se registraron contradicciones del contrato y dudas sobre consulta de feedback,
+reactivación del consentimiento, consultas agotadas, enlaces y textos de avisos.
+
+No se modificó código ni se ejecutaron pruebas, llamadas a producción, despliegues
+o herramientas Android. Esta entrada documenta redacción, no integración validada.
+
+## 2026-11-30 — Plan de proceso SDD para la beta web
+
+Se redactó `docs/plan-sdd-beta-web.md` tomando como referencia el flujo de
+`mouredev/hello-sdd`: constitución, spec, clarificación, plan técnico, tareas,
+implementación y validación por requisito. La propuesta está pendiente de aprobación;
+no se ha redactado ni aprobado la spec ni iniciado la integración.
+
+Se consultaron la guía y las evidencias del backend, la estructura del cliente,
+sus comandos y la configuración E2E. La revisión del contrato completo y el
+diagnóstico detallado siguen pendientes. No se ejecutaron pruebas ni llamadas al
+backend, no se desplegó y no se iniciaron herramientas Android. Las modificaciones
+de esta actividad son exclusivamente documentales.
+
+## 2026-11-19 — Configuración documentada para Vercel
+
+Se documentó el despliegue web con Vercel: `EXPO_PUBLIC_API_URL` debe apuntar a
+`https://<backend>/api/v1` y el proyecto debe reconstruirse después de cambiar la
+variable. Esta dirección se incorpora al JavaScript estático durante la exportación;
+no puede apuntar a `localhost` o `127.0.0.1`, porque esos destinos serían las máquinas
+de quienes visiten el sitio.
+
+El backend debe autorizar el origen exacto de Vercel mediante `CLIENT_ORIGINS`, sin
+barra final ni comodines. Se añadieron comprobaciones: revisar `/api/v1/health`,
+inspeccionar la URL usada por las solicitudes en DevTools y distinguir red/CORS de
+un fallo de PostgreSQL o autenticación.
+
+Esta documentación no certifica que el despliegue Render/Vercel haya sido probado
+desde Internet ni que las cookies de sesión entre dominios funcionen. El entorno
+seguirá mostrando datos simulados y no se publicaron secretos ni credenciales.
+
 ## 2026-10-18 — Avance 2 exclusivamente web
 
 Ángel pospuso desarrollo/pruebas móviles por el congelamiento del equipo con Android Studio. No se vuelve a iniciar emulador ni herramientas nativas; se conserva la base compartida para después. Esta decisión reemplaza el objetivo de continuar la revisión Android descrito más abajo.

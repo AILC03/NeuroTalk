@@ -1,0 +1,288 @@
+# Tareas — Integración web de la beta final
+
+**Fecha:** 30 de noviembre de 2026.  
+**Base:** [spec aprobada](spec.md) y [plan aprobado](plan.md).  
+**Estado:** tareas propuestas; ninguna ejecutada. Solo web.
+
+## Reglas de ejecución y cierre
+
+1. Ejecutar una tarea a la vez, respetando dependencias y dudas bloqueantes.
+   Escribir/adaptar primero las pruebas cuando corresponda, después implementar.
+2. Mantener cada tarea pequeña, idealmente de 20–30 minutos. Si resulta mayor,
+   dividirla antes de implementarla, conservando RF, dependencias y criterio de cierre.
+3. **Hacer un commit independiente por cada tarea terminada.** Una tarea sin su
+   commit no está cerrada. No agrupar varias tareas en un único commit.
+4. Antes del commit: ejecutar las verificaciones de la tarea, revisar el diff y
+   registrar resultados reales y limitaciones en `docs/registro-desarrollo.md`.
+   Actualizar los README de carpetas propias de `src` si cambia su responsabilidad.
+5. Incluir en el commit los cambios de esa tarea, sus pruebas, documentación y su
+   checkbox completado. Marcarlo solo cuando se cumpla «Hecho cuando»; si falla el
+   commit, la tarea sigue pendiente de cierre aunque el checkbox local esté marcado.
+6. Mensaje sugerido: `tipo(beta-web): Txx descripción en español`, por ejemplo
+   `feat(beta-web): T10 añadir consentimientos explícitos`. Referenciar los RF en
+   el cuerpo del commit cuando aplique.
+7. Revisar `git status` y usar staging selectivo por archivo o fragmento. No usar
+   `git add .` ni incluir trabajo previo o ajeno. Si un archivo tiene cambios
+   mezclados que no pueden aislarse con seguridad, detenerse y aclararlo.
+8. No versionar secretos, `.env`, tokens, conversaciones privadas, exportaciones ni
+   resultados temporales de pruebas. No hacer push, despliegues, amend ni reescribir
+   historial como parte del commit de tarea.
+9. Los hashes se consultan en Git por el identificador Txx; no es necesario editar
+   un commit para incluir su propio hash. Informar al responsable del commit y los
+   resultados y **detenerse antes de la siguiente tarea**.
+10. Tareas bloqueadas permanecen sin marcar ni commit de finalización. No inventar
+    una resolución de DA-01–06 ni afirmar cobertura solo por crear un test.
+
+**«Cierre común»** en las tareas significa cumplir todas estas reglas, incluido
+**el commit individual**. Esta lista no implica que ya se haya autorizado ejecutar
+implementación, llamadas a producción o cambios del repositorio hermano.
+
+## A. Clarificación y contratos
+
+- [ ] **T01 — Confirmar contratos vigentes.**
+  - Dependencias: ninguna. Resolver DA-01 y DA-02 mediante revisión de esquemas,
+    serializadores y rutas locales, registrando la fuente y las diferencias con la guía.
+  - RF: RF-01–05, RF-10–13, RF-20–24, RF-35–46.
+  - Verificación: tabla de entradas/salidas y ruta de lectura de feedback; sin red real.
+  - **Hecho cuando:** no se planifica un endpoint inexistente y las representaciones
+    necesarias quedan documentadas; cierre común con commit `docs`.
+
+- [ ] **T02 — Acordar consultas agotadas y enlaces conflictivos.**
+  - Dependencias: T01. Requiere decisiones del responsable sobre DA-04 y DA-05.
+  - RF: RF-14, RF-16–18, RF-24–25, RF-31–32, RF-36, RF-39.
+  - Verificación: decisiones verificables trasladadas a spec/plan sin cambiar código.
+  - **Hecho cuando:** se define la recuperación sin duplicar generación ni consumir
+    tokens ambiguos; cierre común con commit `docs`. Bloqueada hasta decisión.
+
+- [ ] **T03 — Acordar consentimiento revocado y avisos.**
+  - Dependencias: T01. Requiere decisiones/textos del responsable para DA-03 y DA-06.
+  - RF: RF-01–03, RF-10–12, RF-19.
+  - Verificación: textos, versiones/enlaces y recorrido permitido tras revocar.
+  - **Hecho cuando:** la spec no promete reactivación o selección de proveedor sin
+    contrato y los avisos están aprobados; cierre común con commit `docs`.
+
+- [ ] **T04 — Tipos y validación de contratos beta.**
+  - Dependencias: T01.
+  - RF: RF-05, RF-10, RF-22, RF-24–30, RF-35–46, RF-48.
+  - Pruebas: DTO mínimos, estados válidos, listas, null y representación inválida.
+  - **Hecho cuando:** tipos GEMINI/SIMULATED, feedback, consentimientos, filtros y
+    estadísticas reflejan lo confirmado y typecheck pasa; cierre común con commit `feat`.
+
+- [ ] **T05 — Transporte público/autorizado testeable.**
+  - Dependencias: T04.
+  - RF: RF-05, RF-08, RF-13–18, RF-48–49.
+  - Pruebas: fetch inyectado, 204, timeout, cancelación, CSRF, ausencia de Bearer en
+    confirmaciones públicas y requestId de cabecera/cuerpo.
+  - **Hecho cuando:** la fachada conserva llamadas actuales y distingue errores de
+    red/negocio sin exponer datos crudos; cierre común con commit `refactor`.
+
+## B. Sesión web
+
+- [ ] **T06 — Extraer sesión en memoria e invalidación.**
+  - Dependencias: T05.
+  - RF: RF-05–09, RF-17, RF-34.
+  - Pruebas: single-flight, un solo replay, UUID/cuerpo estables, epoch y respuesta tardía.
+  - **Hecho cuando:** un 401 confirmado limpia sesión y red/timeout no se interpreta
+    como revocación; lógica testeable sin módulos nativos; cierre común con commit `refactor`.
+
+- [ ] **T07 — Coordinar sesión entre pestañas.**
+  - Dependencias: T06.
+  - RF: RF-07–09, RF-17.
+  - Pruebas: lock inyectado, renovaciones serializadas, invalidación y compatibilidad
+    de Web Locks/BroadcastChannel en navegador objetivo.
+  - **Hecho cuando:** el coordinador no persiste/difunde credenciales y no degrada
+    silenciosamente a refresh concurrente si falta soporte; cierre común con commit `feat`.
+
+- [ ] **T08 — Integrar restauración y limpieza de vistas privadas.**
+  - Dependencias: T07.
+  - RF: RF-06, RF-08–10, RF-17, RF-34, RF-49.
+  - Pruebas: restauración, perfil de otra identidad, logout/borrado y navegación anterior.
+  - **Hecho cuando:** AuthProvider ignora respuestas obsoletas, desmonta datos privados
+    al invalidar y permite refrescar el perfil; cierre común con commit `feat`.
+
+- [ ] **T09 — Prueba web de sesión compartida.**
+  - Dependencias: T08.
+  - RF: RF-05–09, RF-17.
+  - Pruebas: dos páginas del mismo contexto, cookie compartida, recarga, refresh y logout,
+    con transporte controlado y sin credenciales en capturas/trazas.
+  - **Hecho cuando:** se demuestra una renovación a la vez y limpieza entre pestañas;
+    se indica que no prueba cookies Render/Vercel; cierre común con commit `test`.
+
+## C. Registro, perfil y correo
+
+- [ ] **T10 — Consentimientos explícitos en registro.**
+  - Dependencias: T03, T05, T08.
+  - RF: RF-01–04, RF-49.
+  - Pruebas: casillas desmarcadas, aceptación parcial, teclado, payload real y alta sin login.
+  - **Hecho cuando:** avisos aprobados visibles y tres aceptaciones enviadas según el
+    formulario; contraseña sin trim/truncamiento; cierre común con commit `feat`.
+
+- [ ] **T11 — Perfil, verificación y revocación.**
+  - Dependencias: T03, T08.
+  - RF: RF-10–13, RF-19, RF-47–49.
+  - Pruebas: vigencia, confirmación de revocación, actualización de perfil, 202/204 y error.
+  - **Hecho cuando:** se informa que revocar afecta solo prácticas nuevas y no se promete
+    una acción sin contrato; cierre común con commit `feat`.
+
+- [ ] **T12 — Capturar y limpiar enlaces de acción.**
+  - Dependencias: T02, T05, T08.
+  - RF: RF-14, RF-16–18.
+  - Pruebas: verify/reset, ambos parámetros, sesión existente, limpieza URL y montaje repetido.
+  - **Hecho cuando:** Root resuelve la acción pública sin guardar tokens en hash,
+    history.state, logs o almacenamiento; cierre común con commit `feat`.
+
+- [ ] **T13 — Confirmación de correo.**
+  - Dependencias: T12.
+  - RF: RF-13–14, RF-18–19.
+  - Pruebas: éxito, inválido/vencido/consumido genérico, sin Authorization y sin doble consumo.
+  - **Hecho cuando:** se muestra resultado seguro y se refresca perfil cuando corresponda,
+    sin bloquear práctica por falta de verificación; cierre común con commit `feat`.
+
+- [ ] **T14 — Solicitud de recuperación.**
+  - Dependencias: T05, T08.
+  - RF: RF-15, RF-18, RF-48–49.
+  - Pruebas: correo válido/inválido, cuenta inexistente, 202 genérico y rate limit.
+  - **Hecho cuando:** el flujo público no enumera cuentas ni afirma entrega real de
+    correo por recibir 202; cierre común con commit `feat`.
+
+- [ ] **T15 — Confirmación de nueva contraseña.**
+  - Dependencias: T12, T14.
+  - RF: RF-04, RF-16–18.
+  - Pruebas: confirmación de contraseña, 12 caracteres/72 bytes, token inválido y reset exitoso.
+  - **Hecho cuando:** éxito limpia sesión/datos privados y vuelve al acceso sin login
+    automático, sin persistir token/contraseña; cierre común con commit `feat`.
+
+## D. Prácticas y conversación
+
+- [ ] **T16 — Creación y límites con proveedor del servidor.**
+  - Dependencias: T03, T04, T08.
+  - RF: RF-12, RF-20–23.
+  - Pruebas: UUID/carga estable, conflicto, cinco pendientes, consentimiento y sin selector.
+  - **Hecho cuando:** crear/reintentar preserva identidad y no elude rechazos del servidor;
+    catálogo/configuración conservan su comportamiento; cierre común con commit `feat`.
+
+- [ ] **T17 — Motor de consultas acotadas.**
+  - Dependencias: T02, T05, T06.
+  - RF: RF-24–25, RF-31–32, RF-34, RF-36, RF-39.
+  - Pruebas: reloj inyectado, espera aprobada, sin solapamiento, agotamiento, consulta
+    manual y cancelación/invalidez al cambiar sesión/vista.
+  - **Hecho cuando:** terminar un ciclo no cambia el estado del servidor ni inicia
+    generación, y no quedan temporizadores activos al salir; cierre común con commit `feat`.
+
+- [ ] **T18 — Recuperar chat y envíos inciertos.**
+  - Dependencias: T16, T17.
+  - RF: RF-21, RF-24–26, RF-30–34.
+  - Pruebas: operación inicial, READY repetido, pérdida de respuesta HTTP, mensaje 30,
+    pausa/cierre y REPLY_SUPERSEDED.
+  - **Hecho cuando:** el chat usa consultas acotadas, ordena/deduplica y no reenvía con
+    UUID nuevo un envío ambiguo; límite de recuperación tras recarga documentado;
+    cierre común con commit `feat`.
+
+- [ ] **T19 — Proveedor, respaldo y bloqueo visibles.**
+  - Dependencias: T18.
+  - RF: RF-22, RF-27–30, RF-50.
+  - Pruebas: GEMINI, simulación histórica, respaldo por mensaje, fallbackMode persistente
+    y BLOCKED sin texto simulado.
+  - **Hecho cuando:** chat/resultado/tarjetas distinguen proveedor declarado y origen
+    efectivo también al recargar; cierre común con commit `feat`.
+
+## E. Resultados, historial y actividad
+
+- [ ] **T20 — Solicitud y estados de feedback.**
+  - Dependencias: T01, T04, T17, T19.
+  - RF: RF-35–37, RF-39–40.
+  - Pruebas: estados completos, 0/1/2/3 USER, simulada, POST manual único, lectura
+    confirmada y retry explícito sin regenerar READY.
+  - **Hecho cuando:** cierre y generación son independientes, no se usa POST para
+    sondear y el fallo conserva la práctica; cierre común con commit `feat`.
+
+- [ ] **T21 — Observaciones y citas de feedback.**
+  - Dependencias: T20.
+  - RF: RF-38, RF-40, RF-50; RNF-05.
+  - Pruebas: resumen/listas/recomendación, citas literales, fallbackUsed y texto no ejecutable.
+  - **Hecho cuando:** READY se presenta sin contenido ficticio, puntuaciones ni
+    regeneración/edición, con evidencia y respaldo visibles; cierre común con commit `feat`.
+
+- [ ] **T22 — Historial incremental y filtros.**
+  - Dependencias: T04, T05, T08.
+  - RF: RF-41–42, RF-44, RF-47.
+  - Pruebas: cursor, deduplicación, cambio de filtros, rango inválido y respuesta tardía.
+  - **Hecho cuando:** se cargan páginas bajo demanda sin descargar todo ni mezclar
+    filtros; hasFeedback se muestra sin consultas por fila; cierre común con commit `feat`.
+
+- [ ] **T23 — Estadísticas autoritativas.**
+  - Dependencias: T22.
+  - RF: RF-43–46, RF-50.
+  - Pruebas: GEMINI inicial/SIMULATED separado, zona/DST, totales, categorías,
+    dificultad, vacío, empate múltiple y porcentajes sobre totals.practices.
+  - **Hecho cuando:** actividad usa GET statistics y no agrega las páginas del historial;
+    no presenta métricas como mejora; cierre común con commit `feat`.
+
+- [ ] **T24 — Invalidación por borrados y textos veraces.**
+  - Dependencias: T11, T19, T21, T23.
+  - RF: RF-09, RF-22–23, RF-34, RF-47–50.
+  - Pruebas: borrar con consultas en curso, recientes/pendientes/actividad actualizados
+    y revisión de etiquetas históricas «sin IA real»/«progreso».
+  - **Hecho cuando:** no reaparecen datos borrados y ningún aviso fijo contradice el
+    proveedor del servidor; no se elimina código histórico sin revisar referencias;
+    cierre común con commit `fix`.
+
+## F. Regresión, evidencia y cierre
+
+- [ ] **T25 — Aislar las suites web y actualizar regresión.**
+  - Dependencias: T09, T10, T13–15, T18–24.
+  - RF: RF-01–50; RNF-08–09.
+  - Pruebas: separar UI con red controlada de integración; revisar guardias de
+    TEST_DATABASE_URL y arranque del backend antes de iniciar E2E real local.
+  - **Hecho cuando:** comandos y entornos están documentados, integración no puede
+    operar sobre datos no aislados y ningún test consume Gemini/Brevo reales;
+    cierre común con commit `test`. Dividir por suite si excede el tamaño objetivo.
+
+- [ ] **T26 — Recorrido de accesibilidad y web estrecha.**
+  - Dependencias: T25.
+  - RF: RF-01–50 según flujo; RNF-01–02, RNF-05–06.
+  - Pruebas: 1366×900 y 390×844, teclado, foco, errores por campo, avisos sin depender
+    solo del color, texto no confiable y ausencia de desbordamiento impeditivo.
+  - **Hecho cuando:** cada comprobación tiene resultado registrado y los fallos se
+    corrigen en tareas separadas si requieren más trabajo; cierre común con commit `test`.
+
+- [ ] **T27 — Verificación automatizada y revisión de seguridad.**
+  - Dependencias: T26.
+  - RF: RF-01–50; RNF-03–04, RNF-07–09.
+  - Pruebas: typecheck, unitarias, exportación web y suites E2E autorizadas/aisladas;
+    revisar credenciales en almacenamiento/evidencias y estado actual de dependencias.
+  - **Hecho cuando:** se registran comandos/resultados reales, sin ocultar fallos ni
+    aplicar cambios masivos para silenciar auditoría; cierre común con commit `test`.
+
+- [ ] **T28 — Cookies y sesión en el entorno objetivo.**
+  - Dependencias: T27 y autorización explícita para cuenta ficticia/entorno real.
+  - RF: RF-05–09; RNF-09.
+  - Pruebas: navegador identificado, política de cookies, recarga, expiración y logout.
+  - **Hecho cuando:** existe evidencia de navegador, no un recorrido con refresh de
+    Android; si infraestructura bloquea el criterio, registrar el bloqueo sin marcar
+    la tarea terminada; cierre común con commit `docs` solo al cumplirla.
+
+- [ ] **T29 — Gemini y correo reales autorizados.**
+  - Dependencias: T27 y autorización explícita para cuota, correos y limpieza ficticia.
+  - RF: RF-13–19, RF-22, RF-24, RF-35–40; RNF-09.
+  - Pruebas: práctica Gemini, feedback con tres USER y enlaces desde correo recibido;
+    registrar entorno/versión sin guardar conversaciones, credenciales o tokens.
+  - **Hecho cuando:** se distingue turno real, feedback y entrega/confirmación de
+    correo; cuentas de prueba limpiadas según autorización; cierre común con commit `docs`.
+    Si solo se permite una parte, dividir la tarea, no certificar el resto.
+
+- [ ] **T30 — Veredicto requisito por requisito y documentación final.**
+  - Dependencias: T27–29 y cierre de todas las dudas aplicables.
+  - RF: RF-01–50; RNF-01–09 y criterios de finalización de la spec.
+  - Verificación: matriz de cada RF/RNF con prueba/evidencia y resultado, README/manual
+    coherentes, commits de tareas disponibles y riesgos residuales explícitos.
+  - **Hecho cuando:** se emite un veredicto sustentado sin pendientes obligatorios,
+    sin afirmar prueba Android ni despliegue por exportar web; cierre común con commit `docs`.
+
+## Estado de las autorizaciones
+
+- Spec y plan: aprobados.
+- Commit por tarea terminada: exigido por el responsable.
+- Implementación: no iniciada por este documento.
+- Producción, correos/cuota reales, push y despliegue: requieren autorización aparte.
+- Android/emuladores/herramientas nativas: fuera de alcance.

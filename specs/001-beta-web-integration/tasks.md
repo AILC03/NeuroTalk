@@ -372,12 +372,13 @@ implementación, llamadas a producción o cambios del repositorio hermano.
   - **Hecho cuando:** existe evidencia de navegador, no un recorrido con refresh de
     Android; si infraestructura bloquea el criterio, registrar el bloqueo sin marcar
     la tarea terminada; cierre común con commit `docs` solo al cumplirla.
-  - **Estado (30/11/2026): bloqueada por infraestructura.** Ejecutado en Edge headless
-    contra `neurotalk.vercel.app` + `onrender.com`: el servidor emite la cookie, el
-    navegador **no la guarda** (tercer contexto) y la sesión no se restaura al recargar.
-    Evidencia en `docs/evidencias/2026-11-30-beta-web-produccion.md`. Requiere dominio
-    propio o proxy del mismo origen; `e2e/production.spec.ts` deja el caso como fallo
-    esperado.
+  - **Estado (30/11/2026): bloqueada por configuración e infraestructura.** Repetido con el
+    build nuevo (`index-9ea60b41…`): la cookie llega como `httponly; samesite=lax` **sin
+    `Secure`**, y el navegador no la guarda; la sesión no se restaura. Dos causas: Render no
+    emite atributos de producción (`NODE_ENV`) y el navegador bloquea cookies de terceros.
+    Evidencia en `docs/evidencias/2026-11-30-beta-web-produccion.md`. Requiere corregir
+    Render y usar dominio propio o proxy del mismo origen. `e2e/production.spec.ts` falla a
+    propósito mientras siga así.
 
 - [ ] **T29 — Gemini y correo reales autorizados.**
   - Dependencias: T27 y autorización explícita para cuota, correos y limpieza ficticia.

@@ -3,7 +3,13 @@ import { randomUUID } from "node:crypto";
 
 /**
  * Verificación del despliegue publicado con una cuenta ficticia creada y eliminada en
- * la misma ejecución. No registra tokens, cookies ni contenido de conversación.
+ * la misma ejecución. No registra tokens, cookies ni contenido de conversación: de la
+ * cookie solo se comparan sus atributos.
+ *
+ * Estas dos pruebas FALLAN a propósito mientras el entorno publicado no cumpla los
+ * requisitos (ver `docs/evidencias/2026-11-30-beta-web-produccion.md`):
+ *   1. Render devuelve `httponly; samesite=lax` sin `Secure`.
+ *   2. El navegador descarta la cookie entre vercel.app y onrender.com.
  *
  * Ejecutar solo con autorización del responsable:
  *   $env:E2E_PRODUCTION = "1"; npx playwright test -c playwright.production.config.ts
@@ -44,22 +50,18 @@ test.describe("despliegue publicado", () => {
       expect(typeof body.accessToken).toBe("string");
       expect(body.refreshToken, "el refresh web no debe viajar en el cuerpo").toBeUndefined();
       const headers = await login.headers();
-      const cookie = headers["set-cookie"] ?? "";
-      expect(cookie).toContain("neurotalk_refresh=");
-      expect(cookie.toLowerCase()).toContain("httponly");
-      expect(cookie.toLowerCase()).toContain("secure");
-      expect(cookie.toLowerCase()).toContain("samesite=none");
-      expect(cookie).toContain("Path=/api/v1/auth");
+      // Solo atributos: el valor de la cookie no debe aparecer en la salida de pruebas.
+      const [value, ...attributes] = (headers["set-cookie"] ?? "").split(";");
+      expect(value).toContain("neurotalk_refresh=");
+      const flags = attributes.join(";").trim().toLowerCase();
+      expect(flags).toContain("path=/api/v1/auth");
+      expect(flags).toContain("httponly");
+      expect(flags).toContain("samesite=none");
+      expect(flags).toContain("secure");
     } finally { await removeAccount(request, email); }
   });
 
-  /**
-   * Limitación medida el 30/11/2026: el navegador descarta la cookie de terceros entre
-   * vercel.app y onrender.com, así que la sesión no se restaura al recargar. Se deja como
-   * fallo esperado; si algún día pasa, la prueba lo marcará como inesperado y habrá que
-   * revisar el entorno (dominio propio o proxy del mismo origen).
-   */
-  test.fail("la sesión se restaura al recargar el sitio publicado", async ({ page, request }) => {
+  test("la sesión se restaura al recargar el sitio publicado", async ({ page, request }) => {
     const email = await createAccount(request);
     try {
       await page.goto("/");

@@ -1,5 +1,28 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — Segunda verificación con el build publicado de la beta
+
+Tras publicar `main`, Vercel generó el bundle `index-9ea60b41…`, que ya contiene
+consentimientos, actividad y estados de feedback. Repetí la prueba de sesión con **ese**
+build, no con el anterior.
+
+Resultado: la sesión sigue sin restaurarse, y ahora con una causa concreta. La cookie se
+emite como `max-age=604800; path=/api/v1/auth; expires=…; httponly; samesite=lax`:
+**falta `Secure` y `SameSite` es `Lax` en lugar de `None`**. Eso solo ocurre si Render no
+corre con `NODE_ENV=production` o si ejecuta código anterior a la corrección de cookies.
+Además, el navegador no guardó la cookie entre `vercel.app` y `onrender.com`.
+
+Por tanto, el fallo no es del frontend nuevo: hay una configuración del backend y un
+bloqueo de cookies de terceros. `e2e/production.spec.ts` deja ambos casos **fallando a
+propósito** hasta que se corrijan; si el entorno mejora, pasarán sin cambios.
+
+Incidencia de la corrida: una prueba fallida imprimió el valor de la cookie de una cuenta
+ficticia. La sesión ya estaba revocada (borrado 204; reutilizar el token devolvió 401). La
+prueba se corrigió para comparar solo atributos y no volver a mostrar el valor.
+
+La evidencia se actualizó en `docs/evidencias/2026-11-30-beta-web-produccion.md`. T28 sigue
+abierta; T29 espera el reintento del correo.
+
 ## 2026-11-30 — Publicación de la integración beta en `main`
 
 Con autorización explícita del responsable se integró `dev` en `main` y se publicó en el

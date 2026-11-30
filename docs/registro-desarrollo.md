@@ -1,5 +1,28 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T27: verificación completa y revisión de dependencias
+
+Corrida real de esta iteración, con el backend aislado del contenedor y en modo
+`SIMULATED`:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `npm run typecheck` | Sin errores |
+| `npm test` | 59 aprobadas, 0 fallidas, 0 omitidas |
+| `npm run build:web` | Exportación correcta en `dist` |
+| `npm run test:e2e:web` | 2/2 aprobadas |
+| `npm run test:e2e:session` | 5/5 aprobadas |
+| `npm run test:e2e:a11y` | 2/2 aprobadas |
+| Archivos rastreados | Sin claves ni secretos; solo `.env.example`; `dist/` y `test-results/` fuera de Git |
+| `npm audit` | 3 altas y 4 moderadas, todas transitivas |
+
+Las alertas de dependencias se documentaron en `docs/seguridad-dependencias.md` con su
+origen y uso real; no se aplicaron actualizaciones forzadas. **No se autoriza publicar**
+por el hecho de tener estas pruebas en verde.
+
+No se probaron cookies entre Vercel y Render, Gemini real, Brevo ni Android: eso requiere
+las tareas y autorizaciones posteriores.
+
 ## 2026-11-30 — T26: accesibilidad y web estrecha (E2E real)
 
 Se añadió `e2e/accessibility.spec.ts` con dos casos, ambos aprobados en Edge headless:

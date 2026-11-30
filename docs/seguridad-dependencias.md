@@ -63,3 +63,25 @@ npm ls uuid braces node-forge --all
 La revisión web posterior amplió la batería a **14 tests unitarios** (incluida regresión xcode/uuid) y **dos E2E de navegador**; typecheck, compatibilidad Expo y exportación web también pasan. La entrega móvil está pospuesta y estas pruebas no inician Android. `npm audit` sigue devolviendo salida de error por las 15 alertas altas: es el resultado esperado hasta resolver los dos bloqueos.
 
 No confundir exportación web correcta, prueba en Expo Go o ausencia de fallos visibles con una auditoría de seguridad aprobada. Una APK de distribución requerirá además compilación y prueba propias.
+
+## Revisión del 30 de noviembre de 2026 (integración beta)
+
+`npm audit` sobre el `package-lock.json` actual devuelve **7 alertas: 3 altas y 4
+moderadas**, sin críticas. El número cambió respecto de las 15 altas del 19/11: npm y los
+avisos publicados varían con el tiempo, y esta revisión no aplicó `npm audit fix` ni
+`--force`.
+
+| Paquete | Severidad | Origen | Uso en este cliente |
+| --- | --- | --- | --- |
+| `zod` | alta | cadena de `expo`/`@expo/cli` | Validación interna de herramientas; el cliente no valida entradas con zod. |
+| `node-forge` | alta | Expo CLI (certificados/firma) | No se usa en runtime del navegador. |
+| `@expo/cli` | alta | propaga `zod` | Solo herramientas de desarrollo. |
+| `minimatch` | moderada | herramientas de Expo/Metro | Búsqueda de archivos en build, no con patrones del usuario. |
+| `@expo/fingerprint`, `expo`, `glob` | moderada | propagaciones del árbol | Build y herramientas locales. |
+
+Medidas vigentes: no publicar, no exponer el servidor de desarrollo, no aceptar patrones o
+configuraciones de terceros y revisar los avisos antes de autorizar un despliegue. No se
+forzaron actualizaciones mayores para silenciar la auditoría.
+
+Las pruebas de esta iteración (typecheck, 59 unitarias, exportación web y 9 E2E en Edge
+headless) **no** convierten estas alertas en resueltas. Este documento no autoriza publicar.

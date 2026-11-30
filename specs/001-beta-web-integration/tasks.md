@@ -351,13 +351,19 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     corregido:** React Native Web no activaba la casilla con Espacio; ahora se maneja el
     `keydown` web sin depender solo del color.
 
-- [ ] **T27 — Verificación automatizada y revisión de seguridad.**
+- [x] **T27 — Verificación automatizada y revisión de seguridad.**
   - Dependencias: T26.
   - RF: RF-01–50; RNF-03–04, RNF-07–09.
   - Pruebas: typecheck, unitarias, exportación web y suites E2E autorizadas/aisladas;
     revisar credenciales en almacenamiento/evidencias y estado actual de dependencias.
   - **Hecho cuando:** se registran comandos/resultados reales, sin ocultar fallos ni
     aplicar cambios masivos para silenciar auditoría; cierre común con commit `test`.
+  - **Cierre (30/11/2026):** typecheck sin errores, 59 pruebas unitarias aprobadas,
+    exportación web correcta y 9/9 E2E aprobadas (2 generales + 5 de sesión + 2 de
+    accesibilidad), cada suite con su backend aislado. Sin secretos en archivos
+    rastreados; `dist/` y `test-results/` no versionados. `npm audit`: 3 altas y 4
+    moderadas, todas transitivas (zod, node-forge, minimatch, glob); se documentan sin
+    forzar actualizaciones mayores.
 
 - [ ] **T28 — Cookies y sesión en el entorno objetivo.**
   - Dependencias: T27 y autorización explícita para cuenta ficticia/entorno real.

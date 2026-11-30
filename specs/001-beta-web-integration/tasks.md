@@ -215,13 +215,17 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     el límite de pendientes y el conflicto de idempotencia se muestran por separado.
     Se retiró el texto que afirmaba que el interlocutor era simulado. 2 pruebas nuevas.
 
-- [ ] **T17 — Motor de consultas acotadas.**
+- [x] **T17 — Motor de consultas acotadas.**
   - Dependencias: T02, T05, T06.
   - RF: RF-24–25, RF-31–32, RF-34, RF-36, RF-39.
   - Pruebas: reloj inyectado, espera aprobada, sin solapamiento, agotamiento, consulta
     manual y cancelación/invalidez al cambiar sesión/vista.
   - **Hecho cuando:** terminar un ciclo no cambia el estado del servidor ni inicia
     generación, y no quedan temporizadores activos al salir; cierre común con commit `feat`.
+  - **Cierre (30/11/2026):** `polling.ts` implementa el ciclo con esperas 1/2/3/4/5 s,
+    temporizador inyectable, sin solapamiento, aviso único al agotarse y consulta manual
+    que solo lee. `useOperationPolling` lo conecta con React y limpia al desmontar.
+    4 pruebas nuevas. La integración en el chat corresponde a T18.
 
 - [ ] **T18 — Recuperar chat y envíos inciertos.**
   - Dependencias: T16, T17.

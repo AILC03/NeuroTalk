@@ -1,5 +1,20 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T17: motor de consultas acotadas
+
+`src/hooks/polling.ts` implementa el ciclo de consultas aprobado: esperas de 1, 2, 3, 4
+y 5 segundos, sin solapamiento, con resultado definitivo que detiene el ciclo y aviso
+único al agotarse. La consulta manual solo lee: no reinicia esperas, no modifica el
+estado del servidor ni declara un fallo. El temporizador es inyectable para probarlo sin
+esperas reales.
+
+`useOperationPolling` conecta el ciclo con React y lo detiene al desmontar o al cambiar
+la condición de actividad, de modo que no quedan temporizadores activos. La integración
+en el chat y en el resultado se hará en T18 y T20.
+
+**Comprobaciones ejecutadas:** `npm run typecheck` sin errores y `npm test` con 47
+pruebas aprobadas (4 nuevas). No se consultó ninguna operación real.
+
 ## 2026-11-30 — T16: creación de prácticas sin proveedor en el cliente
 
 `createPracticeInput` centraliza la carga de creación: conserva el `clientRequestId`,

@@ -256,13 +256,17 @@ implementación, llamadas a producción o cambios del repositorio hermano.
 
 ## E. Resultados, historial y actividad
 
-- [ ] **T20 — Solicitud y estados de feedback.**
+- [x] **T20 — Solicitud y estados de feedback.**
   - Dependencias: T01, T04, T17, T19.
   - RF: RF-35–37, RF-39–40.
   - Pruebas: estados completos, 0/1/2/3 USER, simulada, POST manual único, lectura
     confirmada y retry explícito sin regenerar READY.
   - **Hecho cuando:** cierre y generación son independientes, no se usa POST para
     sondear y el fallo conserva la práctica; cierre común con commit `feat`.
+  - **Cierre (30/11/2026):** el resultado muestra el estado y solo solicita feedback con
+    acción explícita; la espera usa consultas de `/result` (nunca el POST) y el fallo
+    ofrece reintento. `NOT_AVAILABLE` e `INSUFFICIENT` se explican sin inventar
+    observaciones. 3 pruebas nuevas. El detalle con citas queda en T21.
 
 - [ ] **T21 — Observaciones y citas de feedback.**
   - Dependencias: T20.

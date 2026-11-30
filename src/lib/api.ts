@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
-import type { CreatePractice, Message, Page, Practice, PracticeResult, Reply, Scenario, SentMessage, UserConsent } from "./types";
+import type { CreatePractice, FeedbackView, Message, Page, Practice, PracticeResult, Reply, Scenario, SentMessage, UserConsent } from "./types";
 import { clearPendingSends, uncertainSends } from "./pending";
 import { ApiError, createHttpClient } from "./http";
 import { createSession } from "./session";
@@ -117,6 +117,8 @@ export const api = {
   finish: (id: string) => authorized<Practice>(`/practices/${id}/finish`, "POST"),
   async deletePractice(id: string) { await authorized<void>(`/practices/${id}`, "DELETE"); uncertainSends.delete(id); },
   result: (id: string) => authorized<PracticeResult>(`/practices/${id}/result`),
+  requestFeedback: (id: string) => authorized<FeedbackView>(`/practices/${id}/feedback`, "POST"),
+  retryFeedback: (id: string) => authorized<FeedbackView>(`/practices/${id}/feedback/retry`, "POST"),
   // Correo: las confirmaciones son públicas; la solicitud de verificación exige sesión.
   requestVerification: () => authorized<void>("/auth/verification/request", "POST"),
   confirmVerification: (token: string) => request<void>("/auth/verification/confirm", "POST", { token }),

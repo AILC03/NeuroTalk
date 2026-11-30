@@ -1,5 +1,21 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T20: solicitud y estados de retroalimentación
+
+El resultado dejó de mostrar un aviso genérico de «feedback futuro». Ahora presenta el
+estado real de la práctica: solo se ofrece solicitar cuando el servidor indica que no
+hay intento; la espera consulta `/result` y nunca repite el POST; un fallo ofrece
+reintento explícito advirtiendo que puede consumir cuota; `NOT_AVAILABLE` e
+`INSUFFICIENT` se explican sin observaciones inventadas. Se retiró la tarjeta de consejo
+genérico que podía confundirse con retroalimentación real.
+
+La solicitud y el cierre son independientes: pedir feedback no vuelve a cerrar la
+práctica y la práctica cerrada no se altera si la generación falla.
+
+**Comprobaciones ejecutadas:** `npm run typecheck` sin errores, `npm test` con 53
+pruebas aprobadas (3 nuevas) y `npm run build:web` correcto. No se solicitó feedback a
+Gemini ni se probó con una práctica real.
+
 ## 2026-11-30 — T19: proveedor, respaldo y bloqueo visibles
 
 `src/features/practices/provider.ts` centraliza cómo se nombra el origen de una respuesta.

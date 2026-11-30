@@ -74,13 +74,16 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     feedback, consentimientos, filtros y estadísticas; `contracts.ts` valida respuestas
     en la frontera. `npm run typecheck` sin errores y 20 pruebas aprobadas (6 nuevas).
 
-- [ ] **T05 — Transporte público/autorizado testeable.**
+- [x] **T05 — Transporte público/autorizado testeable.**
   - Dependencias: T04.
   - RF: RF-05, RF-08, RF-13–18, RF-48–49.
   - Pruebas: fetch inyectado, 204, timeout, cancelación, CSRF, ausencia de Bearer en
     confirmaciones públicas y requestId de cabecera/cuerpo.
   - **Hecho cuando:** la fachada conserva llamadas actuales y distingue errores de
     red/negocio sin exponer datos crudos; cierre común con commit `refactor`.
+  - **Cierre (30/11/2026):** `http.ts` admite señal de cancelación y `requestId` del
+    cuerpo; la fachada expone solicitud/confirmación de correo con transporte público.
+    `npm run typecheck` sin errores y 22 pruebas aprobadas (2 nuevas).
 
 ## B. Sesión web
 

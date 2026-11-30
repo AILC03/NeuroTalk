@@ -50,3 +50,26 @@ test("HTTP detecta timeout y conserva un error recuperable para idempotencia", a
   }) });
   await assert.rejects(client("/resource"), { code: "REQUEST_TIMEOUT", status: 0 });
 });
+test("HTTP público no envía Authorization y toma el requestId del cuerpo", async () => {
+  const client = createHttpClient({ baseUrl: "http://localhost:3018/api/v1", web: true, fetchImpl: async (url, init) => {
+    assert.equal(String(url), "http://localhost:3018/api/v1/auth/verification/confirm");
+    assert.equal(new Headers(init?.headers).get("Authorization"), null);
+    assert.equal(new Headers(init?.headers).get("X-CSRF-Token"), "1");
+    return Response.json({ error: { code: "INVALID_TOKEN", message: "El enlace no es válido.", requestId: "body-id" } }, { status: 400 });
+  } });
+  await assert.rejects(client("/auth/verification/confirm", "POST", { token: "ficticio" }), (error: unknown) =>
+    error instanceof ApiError && error.status === 400 && error.code === "INVALID_TOKEN" && error.requestId === "body-id");
+});
+test("HTTP distingue cancelación del consumidor de timeout y red", async () => {
+  const controller = new AbortController();
+  controller.abort();
+  const client = createHttpClient({ baseUrl: "http://localhost:3018", web: true, fetchImpl: async () => { throw new Error("No debe llamarse"); } });
+  await assert.rejects(client("/resource", "GET", undefined, undefined, { signal: controller.signal }), { code: "REQUEST_CANCELLED", status: 0 });
+  const inFlight = new AbortController();
+  const running = createHttpClient({ baseUrl: "http://localhost:3018", web: true, fetchImpl: async (_url, init) => new Promise((_resolve, reject) => {
+    init?.signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
+  }) });
+  const promise = running("/resource", "GET", undefined, undefined, { signal: inFlight.signal });
+  inFlight.abort();
+  await assert.rejects(promise, { code: "REQUEST_CANCELLED", status: 0 });
+});

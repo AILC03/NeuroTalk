@@ -125,4 +125,9 @@ export const api = {
   finish: (id: string) => authorized<Practice>(`/practices/${id}/finish`, "POST"),
   async deletePractice(id: string) { await authorized<void>(`/practices/${id}`, "DELETE"); uncertainSends.delete(id); },
   result: (id: string) => authorized<PracticeResult>(`/practices/${id}/result`),
+  // Correo: las confirmaciones son públicas; la solicitud de verificación exige sesión.
+  requestVerification: () => authorized<void>("/auth/verification/request", "POST"),
+  confirmVerification: (token: string) => request<void>("/auth/verification/confirm", "POST", { token }),
+  requestPasswordReset: (email: string) => request<{ message?: string }>("/auth/password-reset/request", "POST", { email }),
+  confirmPasswordReset: (token: string, newPassword: string) => request<void>("/auth/password-reset/confirm", "POST", { token, newPassword }),
 };

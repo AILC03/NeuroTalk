@@ -1,5 +1,17 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T05: transporte público, cancelación y requestId
+
+`src/lib/http.ts` acepta una señal de cancelación del consumidor y la distingue del
+timeout y de un fallo de red (`REQUEST_CANCELLED`, `REQUEST_TIMEOUT`, `NETWORK_ERROR`).
+El identificador de solicitud se toma de la cabecera `X-Request-Id` y, si faltara, del
+cuerpo del error. La fachada añade solicitud de verificación (autenticada) y las
+confirmaciones de correo y contraseña (públicas, sin `Authorization`).
+
+**Comprobaciones ejecutadas:** `npm run typecheck` sin errores y `npm test` con 22
+pruebas aprobadas, 0 fallidas y 0 omitidas. Las pruebas usan transporte falso; no se
+contactó al backend desplegado ni se enviaron correos.
+
 ## 2026-11-30 — T04: tipos y validación del contrato beta
 
 Se alineó `src/lib/types.ts` con el contrato verificado: proveedor `SIMULATED`/`GEMINI`,

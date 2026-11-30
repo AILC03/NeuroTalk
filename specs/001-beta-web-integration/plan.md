@@ -43,9 +43,9 @@ código presente, **no prueba que coincida con cada despliegue**.
 
 | Duda | Hallazgo / propuesta | Condición antes de implementar |
 | --- | --- | --- |
-| DA-01 | `src/auth/routes.ts` exige las tres aceptaciones; `api.md` tiene párrafos antiguos. | Contrastar también esquemas/serializadores de prácticas, feedback y estadísticas; anotar campos exactos. No modificar el backend. |
-| DA-02 | `src/feedback/routes.ts` solo registra POST y retry; no contiene el GET sugerido en la guía. | Usar lectura de resultado/detalle tras comprobar sus serializadores. No añadir un GET inventado ni usar POST como consulta. |
-| DA-03 | Las rutas de auth revisadas permiten revocar, pero no reaceptar IA. | No mostrar «activar IA» ni selector de simulador. Mantener el aviso y acceso al perfil; cualquier nueva acción exige decisión/contrato. |
+| DA-01 | `src/auth/routes.ts` exige las tres aceptaciones; `api.md` tiene párrafos antiguos. | **Resuelta en T01:** [contract.md](contract.md) documenta rutas, DTO y códigos. Falta contrastar con el despliegue (T28/T29). |
+| DA-02 | `src/feedback/routes.ts` solo registra POST y retry; no contiene el GET sugerido en la guía. | **Resuelta en T01:** la lectura es `GET /practices/:id/result`; no se añadirá un GET de feedback. |
+| DA-03 | Las rutas de auth revisadas permiten revocar, pero no reaceptar IA. | **Resuelta en T01:** la web solo revoca y explica; reactivar la IA requiere cambio de backend. |
 | DA-04 | Cinco consultas cortas no cubren el timeout de Gemini de 120 s. | Proponer cinco consultas con espera 1/2/3/4/5 s y después «Consultar estado», sin declarar FAILED ni reenviar generación. Requiere aprobación para respuesta y feedback. |
 | DA-05 | No se define precedencia entre tokens ni sesión de otra cuenta. | Proponer no consumir ninguno si llegan ambos; limpiar URL y pedir un enlace individual. Para token único, mostrar acción pública neutral, sin afirmar la identidad de la cuenta destinataria. Requiere aprobación. |
 | DA-06 | No hay textos/enlaces de avisos aprobados en esta revisión. | El responsable proporciona o aprueba versión y contenido antes de cerrar el registro. No fabricar aprobación legal. |

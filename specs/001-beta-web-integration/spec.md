@@ -335,17 +335,16 @@ backend se consumen y muestran, no se reproducen ni se sustituyen en el cliente.
 
 No son decisiones nuevas sobre Gemini o respaldo: esas ya están acordadas.
 
-- **DA-01 — Contrato contradictorio. [NECESITA ACLARACIÓN]** `api.md` conserva frases
-  que niegan filtros, feedback e IA real, y una tabla de registro sin aceptaciones,
-  mientras sus secciones beta, la guía y las evidencias afirman lo contrario. Confirmar
-  las representaciones vigentes contra rutas/esquemas antes de definir tipos y pruebas.
-- **DA-02 — Lectura de feedback. [NECESITA ACLARACIÓN]** La guía menciona
-  `GET /practices/:id/feedback`, pero no figura en la tabla REST consultada. Confirmar
-  su existencia y representación o la lectura mediante resultado/detalle. No inventar ruta.
-- **DA-03 — Consentimiento revocado. [NECESITA ACLARACIÓN]** No se documenta una acción
-  para volver a aceptar IA. La guía sugiere activarla desde perfil, pero solo describe
-  revocación; tampoco hay selección de proveedor por el cliente. Confirmar el recorrido
-  permitido tras revocar, sin prometer reactivación ni simulación elegible desde la web.
+- **DA-01 — Contrato contradictorio. [RESUELTA el 30/11/2026]** Verificado en el código
+  local del backend y documentado en [contract.md](contract.md). Los párrafos históricos
+  de `api.md` describen una versión anterior; la comparación con el servicio desplegado
+  sigue siendo un criterio de cierre (T28/T29).
+- **DA-02 — Lectura de feedback. [RESUELTA el 30/11/2026]** No existe
+  `GET /practices/:id/feedback`. La lectura es `GET /practices/:id/result`; el detalle
+  de práctica solo aporta el estado. Ver [contract.md](contract.md).
+- **DA-03 — Consentimiento revocado. [RESUELTA el 30/11/2026]** El backend expone
+  revocación pero no reaceptación de `AI_PROCESSING`. La web solo revoca y explica el
+  efecto; reactivar la IA exigiría un cambio de backend fuera de alcance.
 - **DA-04 — Espera agotada. [NECESITA ACLARACIÓN]** La guía limita la consulta de
   respuestas a cinco intentos, frente a un timeout de proveedor de 120 segundos.
   Acordar cómo continuar consultando o recuperar desde la vista sin declarar un fallo

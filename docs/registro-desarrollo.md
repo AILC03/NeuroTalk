@@ -1,5 +1,21 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T01: contrato REST verificado en código local
+
+Se documentó `specs/001-beta-web-integration/contract.md` a partir de la lectura del
+código local de `neurotalk-api`: autenticación y consentimientos, prácticas, mensajes,
+operaciones, resultado, feedback y estadísticas. Quedaron resueltas DA-01, DA-02 y
+DA-03: el registro exige `acceptances`, no existe `GET /practices/:id/feedback` (se lee
+por `/result`) y no hay ruta para reaceptar `AI_PROCESSING`.
+
+Se registraron diferencias con el cliente actual: `provider` declara `OPENAI`, faltan
+`providerModel`, `fallbackMode`, `hasFeedback`, `provider`/`fallbackReason` en mensajes
+y el registro aún no envía aceptaciones. DA-04, DA-05 y DA-06 siguen pendientes de
+decisión; T02 y T03 continúan bloqueadas.
+
+Verificación de esta tarea: solo lectura de archivos. No se ejecutaron solicitudes,
+pruebas, despliegues ni herramientas nativas; no se modificó el repositorio hermano.
+
 ## 2026-11-30 — Tareas SDD y commit individual obligatorio
 
 Se creó `specs/001-beta-web-integration/tasks.md` con dependencias, RF, pruebas,

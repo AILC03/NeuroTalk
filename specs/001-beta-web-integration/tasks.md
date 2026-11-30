@@ -39,13 +39,16 @@ implementación, llamadas a producción o cambios del repositorio hermano.
 
 ## A. Clarificación y contratos
 
-- [ ] **T01 — Confirmar contratos vigentes.**
+- [x] **T01 — Confirmar contratos vigentes.**
   - Dependencias: ninguna. Resolver DA-01 y DA-02 mediante revisión de esquemas,
     serializadores y rutas locales, registrando la fuente y las diferencias con la guía.
   - RF: RF-01–05, RF-10–13, RF-20–24, RF-35–46.
   - Verificación: tabla de entradas/salidas y ruta de lectura de feedback; sin red real.
   - **Hecho cuando:** no se planifica un endpoint inexistente y las representaciones
     necesarias quedan documentadas; cierre común con commit `docs`.
+  - **Cierre (30/11/2026):** `contract.md` documenta rutas, DTO, códigos y diferencias con
+    el cliente; DA-01, DA-02 y DA-03 quedan resueltas con fuente en código local. No se
+    ejecutaron solicitudes ni pruebas.
 
 - [ ] **T02 — Acordar consultas agotadas y enlaces conflictivos.**
   - Dependencias: T01. Requiere decisiones del responsable sobre DA-04 y DA-05.

@@ -345,17 +345,28 @@ No son decisiones nuevas sobre Gemini o respaldo: esas ya están acordadas.
 - **DA-03 — Consentimiento revocado. [RESUELTA el 30/11/2026]** El backend expone
   revocación pero no reaceptación de `AI_PROCESSING`. La web solo revoca y explica el
   efecto; reactivar la IA exigiría un cambio de backend fuera de alcance.
-- **DA-04 — Espera agotada. [NECESITA ACLARACIÓN]** La guía limita la consulta de
-  respuestas a cinco intentos, frente a un timeout de proveedor de 120 segundos.
-  Acordar cómo continuar consultando o recuperar desde la vista sin declarar un fallo
-  inexistente; definir también el fin del ciclo de consulta de feedback. RF-31 fija
-  las garantías, no una duración total todavía no aprobada.
-- **DA-05 — Enlaces en conflicto. [NECESITA ACLARACIÓN]** Acordar qué mostrar si una URL
-  contiene simultáneamente `verify` y `reset`, y el mensaje previo cuando se abre un
-  enlace con una sesión de otra cuenta, sin revelar la identidad asociada al token.
-- **DA-06 — Avisos. [NECESITA ACLARACIÓN]** Confirmar los textos y documentos de
-  privacidad/IA/mayoría de edad que se enlazarán, con su versión. Esta spec no implica
-  aprobación legal ni autoriza fabricar documentos de política.
+- **DA-04 — Espera agotada. [RESUELTA el 30/11/2026]** Al terminar el ciclo de esperas,
+  el cliente muestra «La respuesta sigue pendiente» y ofrece **«Consultar estado»**, que
+  solo vuelve a leer la operación existente: no reenvía el mensaje ni inicia otra
+  generación. No se declara `FAILED` ni se ofrece reintento de generación hasta que el
+  backend lo indique. El mismo criterio se aplica al feedback pendiente.
+- **DA-05 — Enlaces en conflicto. [RESUELTA el 30/11/2026]** Si una URL trae `verify` y
+  `reset` a la vez, o un parámetro sensible repetido, no se consume ningún token: se
+  retiran los parámetros, se muestra un mensaje neutral y se ofrece volver al acceso.
+  Un enlace único abierto con otra sesión usa mensajes que no afirman a qué cuenta
+  pertenece. Al completar el restablecimiento se limpia la sesión local.
+- **DA-06 — Avisos. [RESUELTA el 30/11/2026, con pendiente documental]** Se conserva la
+  versión `beta-1` registrada por el backend. Textos aprobados:
+  - Privacidad: «He leído y acepto el Aviso de privacidad de NeuroTalk, versión beta-1».
+  - IA: «Acepto que el contenido de mis prácticas se envíe a Google Gemini para generar
+    respuestas y retroalimentación. Entiendo que pueden contener errores y no
+    constituyen atención ni diagnóstico clínico».
+  - Mayoría de edad: «Declaro que tengo 18 años o más».
+  Queda pendiente que el responsable entregue o apruebe el documento completo del aviso
+  de privacidad y confirme las condiciones de uso del nivel gratuito de Gemini. Hasta
+  entonces la demostración se limita a datos ficticios y muestra la advertencia de no
+  compartir información sensible. Esta spec no implica aprobación legal.
+
 
 ## Regla de cambios
 

@@ -1,5 +1,16 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T02: decisiones sobre espera agotada y enlaces conflictivos
+
+El responsable aprobó que, al agotar las esperas, el cliente muestre que la respuesta
+sigue pendiente y ofrezca «Consultar estado» sin declarar fallo ni iniciar otra
+generación; el backend sigue siendo la única autoridad sobre `FAILED`. También aprobó
+rechazar sin consumir tokens los enlaces con `verify` y `reset` simultáneos o con
+parámetros repetidos, con mensaje neutral y limpieza de la URL.
+
+Se actualizaron `spec.md`, `plan.md` y `tasks.md`. Actividad exclusivamente documental:
+no se modificó código ni se ejecutaron pruebas.
+
 ## 2026-11-30 — T05: transporte público, cancelación y requestId
 
 `src/lib/http.ts` acepta una señal de cancelación del consumidor y la distingue del

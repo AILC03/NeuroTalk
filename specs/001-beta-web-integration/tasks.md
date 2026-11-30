@@ -50,12 +50,14 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     el cliente; DA-01, DA-02 y DA-03 quedan resueltas con fuente en código local. No se
     ejecutaron solicitudes ni pruebas.
 
-- [ ] **T02 — Acordar consultas agotadas y enlaces conflictivos.**
+- [x] **T02 — Acordar consultas agotadas y enlaces conflictivos.**
   - Dependencias: T01. Requiere decisiones del responsable sobre DA-04 y DA-05.
   - RF: RF-14, RF-16–18, RF-24–25, RF-31–32, RF-36, RF-39.
   - Verificación: decisiones verificables trasladadas a spec/plan sin cambiar código.
   - **Hecho cuando:** se define la recuperación sin duplicar generación ni consumir
     tokens ambiguos; cierre común con commit `docs`. Bloqueada hasta decisión.
+  - **Cierre (30/11/2026):** aprobadas «Consultar estado» sin declarar fallo y el rechazo
+    neutral de enlaces con `verify` y `reset` simultáneos o parámetros repetidos.
 
 - [ ] **T03 — Acordar consentimiento revocado y avisos.**
   - Dependencias: T01. Requiere decisiones/textos del responsable para DA-03 y DA-06.

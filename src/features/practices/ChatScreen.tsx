@@ -10,6 +10,7 @@ import type { PollOutcome } from "../../hooks/polling";
 import { Badge, Button, Loading, Notice, ui } from "../../components/ui";
 import { colors } from "../../theme/tokens";
 import { uncertainSends } from "../../lib/pending";
+import { fallbackExplanation, fallbackModeNotice, messageOriginLabel, practiceOriginLabel } from "./provider";
 
 export function ChatScreen({ id, onLeave, onResult }: { id: string; onLeave: () => void; onResult: () => void }) {
   const remote = useRemote(async () => {
@@ -107,14 +108,16 @@ export function ChatScreen({ id, onLeave, onResult }: { id: string; onLeave: () 
       <View style={ui.row}><Pressable accessibilityRole="button" accessibilityLabel="Pausar y volver al inicio" onPress={() => void leave()} disabled={busy} style={{ padding: 9, backgroundColor: "white", borderRadius: 50 }}><ArrowLeft size={23} color={colors.ink} /></Pressable>
         <View style={{ backgroundColor: colors.mint, height: 42, width: 42, borderRadius: 21, justifyContent: "center", alignItems: "center" }}><Text style={{ color: colors.green, fontWeight: "700" }}>NT</Text></View>
         <View style={ui.flex}><Text style={ui.heading}>{practice.aiRole}</Text><Text style={[ui.muted, { fontSize: 12 }]}>{practice.scenarioTitle} · {difficultyLabel[practice.difficulty]}</Text></View>
-      </View><View style={ui.between}><View style={ui.row}><LockKeyhole size={14} color={colors.muted} /><Text style={[ui.muted, { fontSize: 12 }]}>Práctica privada, a tu ritmo.</Text></View>{practice.provider === "GEMINI" ? <Badge>Gemini</Badge> : <Badge warning>Simulada</Badge>}</View>
+      </View><View style={ui.between}><View style={ui.row}><LockKeyhole size={14} color={colors.muted} /><Text style={[ui.muted, { fontSize: 12 }]}>Práctica privada, a tu ritmo.</Text></View><Badge warning={practice.provider !== "GEMINI"}>{practiceOriginLabel(practice.provider, practice.fallbackMode)}</Badge></View>
     </View>
     <ScrollView testID="chat-messages" ref={scroll} contentContainerStyle={{ padding: 22, gap: 20 }} onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })} keyboardShouldPersistTaps="handled">
       {messages.length === 0 ? <Notice>Tu interlocutor te escucha. Puedes escribir el primer mensaje para comenzar.</Notice> : null}
       {messages.map((message) => <View key={message.id} style={{ alignSelf: message.role === "USER" ? "flex-end" : "flex-start", maxWidth: "88%", gap: 7 }}>
         <Text style={[ui.label, { textAlign: message.role === "USER" ? "right" : "left", fontSize: 12 }]}>{message.role === "USER" ? "Tú" : practice.aiRole}</Text>
         <View style={{ backgroundColor: message.role === "USER" ? colors.mint : "white", borderColor: colors.border, borderWidth: message.role === "USER" ? 0 : 1, borderRadius: 22, padding: 18, gap: 10 }}>
-          <Text selectable style={[ui.body, { lineHeight: 25 }]}>{message.content}</Text><View style={{ flexDirection: "row", justifyContent: "flex-end", alignItems: "center", gap: 4 }}><Text style={[ui.muted, { fontSize: 11 }]}>{new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-digit" }).format(new Date(message.createdAt))}</Text>{message.role === "USER" ? <Check size={12} color={colors.muted} /> : null}</View>
+          <Text selectable style={[ui.body, { lineHeight: 25 }]}>{message.content}</Text>
+          {message.role === "ASSISTANT" && message.fallbackReason ? <Text style={[ui.muted, { fontSize: 11, color: colors.warning }]}>{fallbackExplanation(message.fallbackReason)}</Text> : null}
+          <View style={{ flexDirection: "row", justifyContent: "flex-end", alignItems: "center", gap: 4 }}><Text style={[ui.muted, { fontSize: 11 }]}>{new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-digit" }).format(new Date(message.createdAt))}</Text>{message.role === "USER" ? <Check size={12} color={colors.muted} /> : null}</View>
         </View>
       </View>)}
       {pendingReply ? <Notice>Tu interlocutor está preparando una respuesta…</Notice> : null}
@@ -123,6 +126,7 @@ export function ChatScreen({ id, onLeave, onResult }: { id: string; onLeave: () 
       {error || remote.error ? <Notice error>{error || remote.error}</Notice> : null}
       {uncertain ? <><Notice>No pudimos confirmar el envío. Se conservará su identificador para reintentar sin duplicarlo.</Notice><Button title="Reintentar envío" loading={busy} onPress={() => void send()} /></> : null}
       {practice.limitWarning && !completed ? <Notice>Has enviado {practice.userMessageCount} de 30 mensajes. La práctica se cerrará al llegar a 30.</Notice> : null}
+      {practice.fallbackMode && practice.provider === "GEMINI" ? <Notice>{fallbackModeNotice}</Notice> : null}
       {polling.exhausted && !completed ? <><Notice>La respuesta sigue pendiente. Puedes consultar su estado en unos momentos; no se envió otra solicitud al modelo.</Notice><Button title="Consultar estado" secondary loading={polling.consulting} onPress={() => void polling.manual()} /></> : null}
       {paused ? <><Notice>{practice.pauseReason === "INACTIVITY" ? "La práctica se pausó después de 15 minutos sin actividad." : "Tu práctica está pausada. Puedes continuar cuando lo necesites."}</Notice><Button title="Reanudar práctica" loading={busy} onPress={() => void action(() => api.resume(id))} /></> : null}
       {practice.latestReply?.status === "FAILED" && !completed && practice.status !== "CLOSING" ? <><Notice error>{practice.latestReply.errorCode === "BLOCKED" ? "El contenido fue bloqueado por las políticas del proveedor. No se sustituyó por una respuesta simulada." : "No se pudo completar la respuesta del personaje."}</Notice><Button title="Reintentar respuesta" loading={busy} secondary onPress={() => void action(() => api.retryReply(id, practice.latestReply!.id))} /></> : null}

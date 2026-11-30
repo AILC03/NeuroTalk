@@ -1,5 +1,21 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T19: proveedor, respaldo y bloqueo visibles
+
+`src/features/practices/provider.ts` centraliza cómo se nombra el origen de una respuesta.
+El chat, las tarjetas de práctica y el resultado muestran el proveedor declarado por el
+servidor («Gemini», «Gemini con respaldo» o «Simulada») en lugar de «simulada» fijo. Cada
+respuesta del personaje con `fallbackReason` indica el motivo («cuota agotada», «límite
+de solicitudes», «tiempo de espera»…). Con `fallbackMode` se mantiene el aviso de que el
+resto de la práctica usará el simulador, también después de recargar porque proviene del
+servidor.
+
+`BLOCKED` se explica sin insertar texto simulado y sin ofrecer eludir el bloqueo.
+
+**Comprobaciones ejecutadas:** `npm run typecheck` sin errores, `npm test` con 50
+pruebas aprobadas (3 nuevas) y `npm run build:web` correcto. No se observó una práctica
+real con Gemini ni un respaldo real.
+
 ## 2026-11-30 — T18: chat con consultas acotadas y recuperación
 
 El chat dejó de recargar cada cuatro segundos sin condición. Ahora usa

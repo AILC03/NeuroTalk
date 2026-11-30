@@ -242,13 +242,17 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     propios. Incluye la etiqueta del proveedor declarado de la práctica; el detalle por
     respuesta y el aviso persistente de respaldo quedan en T19.
 
-- [ ] **T19 — Proveedor, respaldo y bloqueo visibles.**
+- [x] **T19 — Proveedor, respaldo y bloqueo visibles.**
   - Dependencias: T18.
   - RF: RF-22, RF-27–30, RF-50.
   - Pruebas: GEMINI, simulación histórica, respaldo por mensaje, fallbackMode persistente
     y BLOCKED sin texto simulado.
   - **Hecho cuando:** chat/resultado/tarjetas distinguen proveedor declarado y origen
     efectivo también al recargar; cierre común con commit `feat`.
+  - **Cierre (30/11/2026):** `provider.ts` centraliza las etiquetas y explicaciones. Chat,
+    tarjetas y resultado muestran el proveedor declarado; cada respuesta con
+    `fallbackReason` indica su motivo; `fallbackMode` mantiene el aviso de que el resto
+    usará el simulador (también tras recargar, porque viene del servidor). 3 pruebas nuevas.
 
 ## E. Resultados, historial y actividad
 

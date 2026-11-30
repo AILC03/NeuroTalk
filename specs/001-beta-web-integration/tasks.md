@@ -372,6 +372,12 @@ implementación, llamadas a producción o cambios del repositorio hermano.
   - **Hecho cuando:** existe evidencia de navegador, no un recorrido con refresh de
     Android; si infraestructura bloquea el criterio, registrar el bloqueo sin marcar
     la tarea terminada; cierre común con commit `docs` solo al cumplirla.
+  - **Estado (30/11/2026): bloqueada por infraestructura.** Ejecutado en Edge headless
+    contra `neurotalk.vercel.app` + `onrender.com`: el servidor emite la cookie, el
+    navegador **no la guarda** (tercer contexto) y la sesión no se restaura al recargar.
+    Evidencia en `docs/evidencias/2026-11-30-beta-web-produccion.md`. Requiere dominio
+    propio o proxy del mismo origen; `e2e/production.spec.ts` deja el caso como fallo
+    esperado.
 
 - [ ] **T29 — Gemini y correo reales autorizados.**
   - Dependencias: T27 y autorización explícita para cuota, correos y limpieza ficticia.
@@ -381,6 +387,12 @@ implementación, llamadas a producción o cambios del repositorio hermano.
   - **Hecho cuando:** se distingue turno real, feedback y entrega/confirmación de
     correo; cuentas de prueba limpiadas según autorización; cierre común con commit `docs`.
     Si solo se permite una parte, dividir la tarea, no certificar el resto.
+  - **Estado (30/11/2026): parcial.** Gemini real verificado en producción (tres turnos
+    `READY` con proveedor GEMINI, feedback `READY`, estadísticas correctas). El correo
+    **falló**: `503 EMAIL_UNAVAILABLE` en verificación y ningún mensaje recibido; la
+    recuperación respondió 202 genérico sin entrega. Cuenta ficticia eliminada (204) y
+    acceso posterior 401. Falta corregir Brevo en Render y confirmar enlaces.
+
 
 - [ ] **T30 — Veredicto requisito por requisito y documentación final.**
   - Dependencias: T27–29 y cierre de todas las dudas aplicables.

@@ -362,10 +362,11 @@ No son decisiones nuevas sobre Gemini o respaldo: esas ya están acordadas.
     respuestas y retroalimentación. Entiendo que pueden contener errores y no
     constituyen atención ni diagnóstico clínico».
   - Mayoría de edad: «Declaro que tengo 18 años o más».
-  Queda pendiente que el responsable entregue o apruebe el documento completo del aviso
-  de privacidad y confirme las condiciones de uso del nivel gratuito de Gemini. Hasta
-  entonces la demostración se limita a datos ficticios y muestra la advertencia de no
-  compartir información sensible. Esta spec no implica aprobación legal.
+  El 30/11/2026 se redactó `docs/aviso-privacidad.md` (borrador técnico `beta-1`) con los
+  datos tratados, proveedores, conservación, derechos y límites. Queda pendiente completar
+  responsable/contacto, revisión legal, condiciones del nivel gratuito de Gemini y publicar
+  el aviso en una URL estable enlazada desde el registro. Esta spec no implica aprobación
+  legal.
 
 
 ## Regla de cambios

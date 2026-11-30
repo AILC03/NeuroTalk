@@ -1,5 +1,37 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — Verificación en producción y aviso de privacidad (borrador)
+
+Con autorización del responsable se ejecutó el recorrido contra el despliegue real, usando
+una cuenta ficticia creada y eliminada en la misma jornada.
+
+- **Backend:** `mode: GEMINI`; preflight CORS permitido desde `neurotalk.vercel.app`.
+- **Registro y perfil:** 201 con las tres aceptaciones; `beta-1` registrada en las tres;
+  correo sin verificar.
+- **Gemini real:** práctica creada con `providerModel: gemini-3.5-flash-lite`; tres turnos
+  `READY` con proveedor GEMINI y sin respaldo; cierre 200; feedback `READY`; estadísticas
+  con 1 práctica, 27 s y zona `America/Tijuana`.
+- **Sesión entre dominios:** el servidor emite `neurotalk_refresh`, pero el navegador no la
+  guarda; tras recargar, la sesión **no** se restaura. Es la limitación de cookies de
+  terceros ya documentada, no un fallo del cliente.
+- **Correo:** `POST /auth/verification/request` respondió **503 `EMAIL_UNAVAILABLE`** y no
+  llegó ningún mensaje; la recuperación mantuvo su 202 genérico. El correo está
+  configurado, pero el envío falla (Brevo/IP en Render).
+- **Limpieza:** cuenta eliminada con 204; el acceso posterior respondió 401.
+- Durante las corridas se alcanzó `429 RATE_LIMITED` en autenticación desde la IP del
+  equipo; no se insiste para no agravar el límite.
+
+Se añadió `e2e/production.spec.ts` y `playwright.production.config.ts`, que solo se
+ejecutan con `E2E_PRODUCTION=1`. La restauración de sesión queda como **fallo esperado**
+documentado; si el entorno mejora, la prueba lo reportará como inesperado.
+
+También se redactó `docs/aviso-privacidad.md` (borrador técnico `beta-1`) con datos
+tratados, proveedores, conservación, derechos y límites. Faltan responsable, contacto y
+revisión legal; no se publicó ni se enlazó todavía.
+
+**Mis T28 y T29 siguen abiertas**: sesión entre dominios bloqueada y correo sin corregir.
+La evidencia completa está en `docs/evidencias/2026-11-30-beta-web-produccion.md`.
+
 ## 2026-11-30 — T27: verificación completa y revisión de dependencias
 
 Corrida real de esta iteración, con el backend aislado del contenedor y en modo

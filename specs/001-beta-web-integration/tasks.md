@@ -102,13 +102,17 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     única, un solo reintento, epoch de sesión y almacenamiento inyectable. 5 pruebas
     nuevas; typecheck, 27 pruebas y exportación web correctos.
 
-- [ ] **T07 — Coordinar sesión entre pestañas.**
+- [x] **T07 — Coordinar sesión entre pestañas.**
   - Dependencias: T06.
   - RF: RF-07–09, RF-17.
   - Pruebas: lock inyectado, renovaciones serializadas, invalidación y compatibilidad
     de Web Locks/BroadcastChannel en navegador objetivo.
   - **Hecho cuando:** el coordinador no persiste/difunde credenciales y no degrada
     silenciosamente a refresh concurrente si falta soporte; cierre común con commit `feat`.
+  - **Cierre (30/11/2026):** `sessionCoordinator.ts` serializa con Web Locks, avisa con
+    BroadcastChannel sin credenciales y expone `crossTab`. Sin Web Locks solo serializa
+    dentro de la pestaña y no afirma coordinación. 5 pruebas nuevas; la compatibilidad
+    real en navegador queda para T09.
 
 - [ ] **T08 — Integrar restauración y limpieza de vistas privadas.**
   - Dependencias: T07.

@@ -4,6 +4,7 @@ import type { CreatePractice, Message, Page, Practice, PracticeResult, Reply, Sc
 import { clearPendingSends, uncertainSends } from "./pending";
 import { ApiError, createHttpClient } from "./http";
 import { createSession } from "./session";
+import { createSessionCoordinator } from "./sessionCoordinator";
 export { ApiError } from "./http";
 
 export interface User {
@@ -36,17 +37,25 @@ const refreshKey = "neurotalk.refresh";
 const expiredListeners = new Set<() => void>();
 export function onSessionExpired(listener: () => void) { expiredListeners.add(listener); return () => { expiredListeners.delete(listener); }; }
 
+/** Coordinación entre pestañas: solo exclusión al renovar y avisos sin credenciales. */
+const coordinator = createSessionCoordinator();
 const session = createSession({
   web,
   request: (path, method, body, token) => http(path, method, body, token),
+  exclusive: (task) => coordinator.exclusive(task),
   store: web ? undefined : {
     read: async () => (await SecureStore.getItemAsync(refreshKey)) ?? undefined,
     write: (value) => SecureStore.setItemAsync(refreshKey, value),
     clear: () => SecureStore.deleteItemAsync(refreshKey),
   },
   onClear: clearPendingSends,
-  onExpired: () => expiredListeners.forEach((listener) => listener()),
+  onExpired: () => { expiredListeners.forEach((listener) => listener()); coordinator.broadcast("expired"); },
 });
+// La sesión terminó en otra pestaña: descartar el estado local, sin reenviar el aviso.
+coordinator.subscribe(() => { void session.clear().then(() => expiredListeners.forEach((listener) => listener())); });
+
+/** Avisa a las demás pestañas que la sesión ya no debe usarse. */
+export function notifySessionEnded(reason: "logout" | "expired" | "deleted" | "reset") { coordinator.broadcast(reason); }
 
 async function request<T>(path: string, method = "GET", body?: unknown): Promise<T> {
   return http<T>(path, method, body, undefined);
@@ -74,8 +83,8 @@ export const api = {
   },
   me: () => authorized<User>("/users/me"),
   updateProfile: (displayName: string) => authorized<User>("/users/me", "PATCH", { displayName }),
-  async logout() { await authorized<void>("/auth/logout", "POST"); await clearLocalSession(); },
-  async deleteAccount(password: string) { await authorized<void>("/users/me", "DELETE", { password }); await clearLocalSession(); },
+  async logout() { await authorized<void>("/auth/logout", "POST"); await clearLocalSession(); notifySessionEnded("logout"); },
+  async deleteAccount(password: string) { await authorized<void>("/users/me", "DELETE", { password }); await clearLocalSession(); notifySessionEnded("deleted"); },
   scenarios: () => authorized<Page<Scenario>>("/scenarios"),
   scenario: (id: string) => authorized<Scenario>(`/scenarios/${id}`),
   createPractice: (input: CreatePractice) => authorized<Practice>("/practices", "POST", input),

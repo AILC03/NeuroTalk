@@ -14,6 +14,8 @@ export interface SessionDeps {
   web: boolean;
   request: <T>(path: string, method?: string, body?: unknown, accessToken?: string) => Promise<T>;
   store?: TokenStore;
+  /** Serializa la renovación con otras pestañas cuando el navegador lo permite. */
+  exclusive?: <T>(task: () => Promise<T>) => Promise<T>;
   /** Se invoca al limpiar la sesión, para descartar estado privado en memoria. */
   onClear?: () => void;
   /** Se invoca solo cuando el servidor confirma que la sesión ya no es válida. */
@@ -51,11 +53,11 @@ export function createSession(deps: SessionDeps) {
     }
   }
 
-  /** Una sola renovación a la vez dentro de esta pestaña. */
+  /** Una sola renovación a la vez dentro de esta pestaña y, si se puede, entre pestañas. */
   function refresh(): Promise<void> {
     if (!renewal) {
       const startedAt = epoch;
-      const pending = (async () => {
+      const run = async () => {
         const refreshToken = deps.web ? undefined : await deps.store?.read();
         if (stale(startedAt)) return;
         if (!deps.web && !refreshToken) throw new ApiError("Inicia sesión.", 401, "UNAUTHENTICATED");
@@ -63,7 +65,8 @@ export function createSession(deps: SessionDeps) {
           platform: deps.web ? "web" : "android", ...(refreshToken ? { refreshToken } : {}),
         });
         await save(tokens, startedAt);
-      })();
+      };
+      const pending = deps.exclusive ? deps.exclusive(run) : run();
       const tracked = pending.finally(() => { if (renewal === tracked) renewal = undefined; });
       renewal = tracked;
     }

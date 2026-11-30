@@ -1,5 +1,21 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T07: coordinación de sesión entre pestañas
+
+Se añadió `src/lib/sessionCoordinator.ts`: renovación serializada con Web Locks y aviso
+de fin de sesión con BroadcastChannel. Los mensajes solo contienen origen y motivo
+(`logout`, `expired`, `deleted`, `reset`); no viajan tokens, cookies ni contenido.
+Cada pestaña ignora sus propios avisos y no reenvía los ajenos.
+
+La fachada conecta el coordinador a la renovación, avisa al cerrar sesión o eliminar la
+cuenta y limpia el estado local cuando otra pestaña termina la sesión. Sin Web Locks el
+coordinador expone `crossTab: false` y solo serializa dentro de la pestaña: no se afirma
+la coordinación que no existe.
+
+**Comprobaciones ejecutadas:** `npm run typecheck` sin errores, `npm test` con 32
+pruebas aprobadas (5 nuevas) y `npm run build:web` correcto. La compatibilidad real de
+Web Locks y BroadcastChannel en el navegador objetivo se verificará en T09.
+
 ## 2026-11-30 — T06: sesión extraída, renovación única e invalidación
 
 Se creó `src/lib/session.ts` con la lógica de sesión independiente de módulos nativos:

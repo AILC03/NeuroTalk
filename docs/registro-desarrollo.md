@@ -1,5 +1,26 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — Publicación de la integración beta en `main`
+
+Con autorización explícita del responsable se integró `dev` en `main` y se publicó en el
+remoto, para que Vercel genere una exportación nueva con la integración beta. La rama
+contenía 31 commits con la spec, el plan, las tareas, los cambios de cliente y las
+pruebas; `main` no tenía commits ausentes en `dev`, por lo que la integración fue directa.
+
+Estado de la entrega al publicar:
+
+- `npm run typecheck`, 59 pruebas unitarias, exportación web y 9 E2E aprobadas por suite.
+- **T28 abierta:** la cookie entre Vercel y Render no se guardó en Edge headless con el
+  build *anterior*. La medición debe repetirse con el despliegue nuevo.
+- **T29 parcial:** Gemini real verificado en producción; el correo falló con
+  `EMAIL_UNAVAILABLE` por la IP de Brevo. Queda reintentar tras la corrección del
+  responsable y confirmar los enlaces.
+- Aviso de privacidad en borrador `beta-1`, con responsable y contacto; falta revisión
+  legal y publicación en una URL estable.
+
+Publicar el código no cierra esas tareas ni autoriza afirmar que la sesión entre dominios
+o el correo funcionan.
+
 ## 2026-11-30 — Verificación en producción y aviso de privacidad (borrador)
 
 Con autorización del responsable se ejecutó el recorrido contra el despliegue real, usando

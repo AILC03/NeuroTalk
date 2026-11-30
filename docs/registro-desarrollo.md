@@ -1,5 +1,36 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — Cierre de la jornada: correo confirmado y estado real de la entrega
+
+El responsable autorizó la IP del servicio en Brevo y confirmó la llegada del **correo de
+recuperación**, además de completar el cambio de contraseña desde la web. Verificación
+independiente: el acceso con la contraseña anterior responde **401**, coherente con el
+restablecimiento aplicado y con la revocación de todas las sesiones que exige el contrato.
+
+Quedan dos huecos que no se declaran resueltos:
+
+1. **Correo de verificación:** no se confirmó por separado después del arreglo de Brevo.
+   La solicitud posterior no llegó a ejecutarse por el límite de autenticación.
+2. **Cuenta de prueba:** `angellopez030404@gmail.com` sigue existiendo y su contraseña
+   cambió durante el recorrido, así que el agente ya no puede eliminarla. Debe borrarse
+   desde *Perfil → Eliminar mi cuenta* o indicarse cómo proceder.
+
+### Estado de la integración beta
+
+- Publicada en `main` y desplegada en Vercel (bundle con consentimientos, feedback y
+  actividad).
+- Verificado en producción: registro con consentimientos, perfil, práctica real con Gemini,
+  feedback `READY`, estadísticas y correo de recuperación.
+- **No verificado:** restauración de sesión entre Vercel y Render. La cookie se emite con
+  `SameSite=Lax` y sin `Secure`, lo que apunta a `NODE_ENV` en Render, y el navegador
+  además bloquea cookies de terceros. `e2e/production.spec.ts` falla a propósito.
+- Pruebas locales: typecheck, 59 unitarias, exportación web y 9 E2E aprobadas por suite.
+- Aviso de privacidad en borrador `beta-1` con responsable y contacto; falta revisión legal
+  y publicarlo en una URL enlazada desde el registro.
+
+No se declara la spec cumplida: T28 sigue abierta y T30 no puede emitir un veredicto
+favorable mientras la sesión web no funcione en el entorno publicado.
+
 ## 2026-11-30 — Segunda verificación con el build publicado de la beta
 
 Tras publicar `main`, Vercel generó el bundle `index-9ea60b41…`, que ya contiene

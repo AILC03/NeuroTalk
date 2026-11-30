@@ -388,11 +388,11 @@ implementación, llamadas a producción o cambios del repositorio hermano.
   - **Hecho cuando:** se distingue turno real, feedback y entrega/confirmación de
     correo; cuentas de prueba limpiadas según autorización; cierre común con commit `docs`.
     Si solo se permite una parte, dividir la tarea, no certificar el resto.
-  - **Estado (30/11/2026): parcial.** Gemini real verificado en producción (tres turnos
-    `READY` con proveedor GEMINI, feedback `READY`, estadísticas correctas). El correo
-    **falló**: `503 EMAIL_UNAVAILABLE` en verificación y ningún mensaje recibido; la
-    recuperación respondió 202 genérico sin entrega. Cuenta ficticia eliminada (204) y
-    acceso posterior 401. Falta corregir Brevo en Render y confirmar enlaces.
+  - **Estado (30/11/2026): parcial y con avance.** Gemini real verificado en producción
+    (tres turnos `READY`, feedback `READY`, estadísticas correctas). Tras autorizar la IP en
+    Brevo, el correo de recuperación **llegó** y el cambio de contraseña se aplicó (el
+    acceso con la contraseña anterior devuelve 401). Falta confirmar por separado el correo
+    de **verificación** y eliminar la cuenta de prueba, cuya contraseña cambió.
 
 
 - [ ] **T30 — Veredicto requisito por requisito y documentación final.**
@@ -402,6 +402,8 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     coherentes, commits de tareas disponibles y riesgos residuales explícitos.
   - **Hecho cuando:** se emite un veredicto sustentado sin pendientes obligatorios,
     sin afirmar prueba Android ni despliegue por exportar web; cierre común con commit `docs`.
+  - **Estado (30/11/2026): bloqueada.** T28 sigue abierta (sesión entre dominios) y T29
+    tiene el correo de verificación sin confirmar. No se emite veredicto favorable.
 
 ## Estado de las autorizaciones
 

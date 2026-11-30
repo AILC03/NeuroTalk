@@ -59,12 +59,17 @@ Conclusión: el fallo de sesión no proviene del frontend. Hay dos causas indepe
 
 | Paso | Resultado |
 | --- | --- |
-| `POST /auth/verification/request` | **503 `EMAIL_UNAVAILABLE`** |
+| `POST /auth/verification/request` (con IP bloqueada) | **503 `EMAIL_UNAVAILABLE`** |
 | `POST /auth/password-reset/request` | 202 genérico, sin confirmar entrega |
 
-No llegó ningún correo. El servicio sí tiene correo configurado —si no, respondería
-`EMAIL_NOT_CONFIGURED`—, pero el envío falla. El responsable indicó que Brevo bloqueaba la
-IP; el reintento posterior quedó limitado por `RATE_LIMITED` y debe repetirse.
+Tras autorizar la IP del servicio en Brevo, el responsable **recibió el correo de
+recuperación** y completó el cambio de contraseña. Comprobación independiente del agente:
+el acceso con la contraseña anterior responde **401**, coherente con un restablecimiento
+aplicado y con la revocación de sesiones.
+
+**No quedó verificado por separado** el correo de verificación de la cuenta: la solicitud
+posterior al arreglo no llegó a ejecutarse por el límite de autenticación. No se afirma que
+`emailVerifiedAt` haya cambiado.
 
 ## Incidencias
 
@@ -82,9 +87,10 @@ IP; el reintento posterior quedó limitado por `RATE_LIMITED` y debe repetirse.
    `SameSite=None`.
 2. Resolver el bloqueo de cookies de terceros (dominio propio con API en subdominio, o
    proxy del mismo origen) y repetir la restauración de sesión en navegador normal.
-3. Corregir Brevo y confirmar los enlaces de verificación y recuperación.
+3. Confirmar el correo de verificación tras el arreglo de Brevo y eliminar la cuenta de
+   prueba (`angellopez030404@gmail.com`), cuya contraseña cambió durante el recorrido.
 4. Registrar si el navegador probado fue headless, porque su política de cookies puede ser
    más estricta que la de un usuario.
 
-`e2e/production.spec.ts` deja estos dos casos **fallando a propósito** mientras no se
-cumplan; si el entorno mejora, pasarán sin cambios.
+`e2e/production.spec.ts` deja los dos casos de sesión **fallando a propósito** mientras no
+se cumplan; si el entorno mejora, pasarán sin cambios.

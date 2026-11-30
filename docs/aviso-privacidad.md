@@ -9,8 +9,8 @@
 
 ## Responsable
 
-- **Responsable:** [NOMBRE DEL RESPONSABLE O INSTITUCIÓN]
-- **Contacto para privacidad:** [CORREO DE CONTACTO]
+- **Responsable:** Ángel López
+- **Contacto para privacidad:** angellopez030404@gmail.com
 - **Proyecto:** NeuroTalk, práctica de comunicación con retroalimentación asistida por IA.
 - **Naturaleza:** proyecto escolar. No es un servicio clínico ni sustituye atención
   profesional.
@@ -103,7 +103,7 @@ corresponda.
 
 ## Pendientes antes de considerarlo definitivo
 
-1. Completar responsable y contacto.
+1. Confirmar el nombre completo del responsable si «Ángel López» debe figurar de otro modo.
 2. Revisar el texto con criterios legales aplicables (por ejemplo, LFPDPPP en México si
    corresponde).
 3. Confirmar las condiciones vigentes del nivel gratuito de Google Gemini.

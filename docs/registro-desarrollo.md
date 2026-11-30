@@ -1,5 +1,21 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T16: creación de prácticas sin proveedor en el cliente
+
+`createPracticeInput` centraliza la carga de creación: conserva el `clientRequestId`,
+recorta el contexto, omite campos vacíos y **no** envía proveedor. Cambiar dificultad o
+contexto invalida el intento anterior para no reutilizar una configuración distinta,
+salvo cuando hay que reintentar una creación incierta.
+
+La pantalla de configuración distingue el rechazo por consentimiento (con acceso al
+perfil y conservando el UUID), el límite de cinco pendientes y el conflicto de
+idempotencia. Se retiró el texto que afirmaba que el interlocutor era simulado; la
+etiqueta de proveedor se mostrará según el backend en T19.
+
+**Comprobaciones ejecutadas:** `npm run typecheck` sin errores, `npm test` con 43
+pruebas aprobadas (2 nuevas) y `npm run build:web` correcto. No se creó ninguna práctica
+contra un backend real.
+
 ## 2026-11-30 — T13: confirmación de correo desde el enlace
 
 `VerifyScreen` atiende `?verify=`: confirma el token una sola vez al montar, con

@@ -203,12 +203,17 @@ implementación, llamadas a producción o cambios del repositorio hermano.
 
 ## D. Prácticas y conversación
 
-- [ ] **T16 — Creación y límites con proveedor del servidor.**
+- [x] **T16 — Creación y límites con proveedor del servidor.**
   - Dependencias: T03, T04, T08.
   - RF: RF-12, RF-20–23.
   - Pruebas: UUID/carga estable, conflicto, cinco pendientes, consentimiento y sin selector.
   - **Hecho cuando:** crear/reintentar preserva identidad y no elude rechazos del servidor;
     catálogo/configuración conservan su comportamiento; cierre común con commit `feat`.
+  - **Cierre (30/11/2026):** la creación usa `createPracticeInput` (sin proveedor, contexto
+    recortado, UUID estable) y cambia de configuración solo invalidando el intento previo.
+    `AI_CONSENT_REQUIRED` explica el requisito y ofrece ir al perfil conservando el UUID;
+    el límite de pendientes y el conflicto de idempotencia se muestran por separado.
+    Se retiró el texto que afirmaba que el interlocutor era simulado. 2 pruebas nuevas.
 
 - [ ] **T17 — Motor de consultas acotadas.**
   - Dependencias: T02, T05, T06.

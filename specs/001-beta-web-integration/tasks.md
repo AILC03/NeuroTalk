@@ -303,7 +303,7 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     `totals.practices`, y el escenario frecuente sin elegir ganador si hay empate.
     `activity.ts` deja de alimentar la interfaz. 3 pruebas nuevas.
 
-- [ ] **T24 — Invalidación por borrados y textos veraces.**
+- [x] **T24 — Invalidación por borrados y textos veraces.**
   - Dependencias: T11, T19, T21, T23.
   - RF: RF-09, RF-22–23, RF-34, RF-47–50.
   - Pruebas: borrar con consultas en curso, recientes/pendientes/actividad actualizados
@@ -311,6 +311,10 @@ implementación, llamadas a producción o cambios del repositorio hermano.
   - **Hecho cuando:** no reaparecen datos borrados y ningún aviso fijo contradice el
     proveedor del servidor; no se elimina código histórico sin revisar referencias;
     cierre común con commit `fix`.
+  - **Cierre (30/11/2026):** borrar una práctica la retira de la lista y recarga
+    estadísticas; Inicio ya no afirma «sin IA real»; «Progreso» pasa a «Actividad» en
+    navegación, título de pestaña y textos. Se actualizaron las aserciones obsoletas del
+    guion E2E, que sigue sin poder ejecutarse por falta de base `_test`.
 
 ## F. Regresión, evidencia y cierre
 

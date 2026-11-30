@@ -34,7 +34,7 @@ export function useWebRoute() {
   }, [commit]);
   useEffect(() => {
     if (!browser) return;
-    const title = { home: "Inicio", library: "Escenarios", detail: "Detalle del escenario", configure: "Configurar práctica", chat: "Conversación", result: "Resultado", progress: "Progreso", profile: "Perfil" }[route.name];
+    const title = { home: "Inicio", library: "Escenarios", detail: "Detalle del escenario", configure: "Configurar práctica", chat: "Conversación", result: "Resultado", progress: "Actividad", profile: "Perfil" }[route.name];
     document.title = `${title} · NeuroTalk`;
   }, [route]);
   return { route, navigate };

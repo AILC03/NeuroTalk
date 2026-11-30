@@ -6,7 +6,7 @@ import { colors } from "../theme/tokens";
 import type { Tab } from "../navigation/types";
 
 const tabs = [{ name: "home", label: "Inicio", Icon: House }, { name: "library", label: "Practicar", Icon: MessageCircle },
-  { name: "progress", label: "Progreso", Icon: ChartColumn }, { name: "profile", label: "Perfil", Icon: UserRound }] as const;
+  { name: "progress", label: "Actividad", Icon: ChartColumn }, { name: "profile", label: "Perfil", Icon: UserRound }] as const;
 
 export function Shell({ children, tab, navigate, chat = false }: { children: ReactNode; tab: Tab; navigate: (tab: Tab) => void; chat?: boolean }) {
   const desktop = useWindowDimensions().width >= 1000;

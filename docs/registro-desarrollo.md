@@ -1,5 +1,20 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T24: borrados, navegación y textos veraces
+
+Borrar una práctica desde el historial la retira de la lista y vuelve a consultar las
+estadísticas; Inicio recarga sus datos tras el borrado. Se corrigieron los textos que
+afirmaban por defecto que todo era simulado: Inicio describe que cada práctica indica su
+origen, y «Progreso» pasó a «Actividad» en la barra, el título de pestaña y los textos,
+porque las cifras son descriptivas y no un indicador de mejora.
+
+Se actualizaron las aserciones obsoletas del guion E2E (resultado simulado, pestaña de
+actividad y estados vacíos nuevos). El guion sigue **sin ejecutarse**: no hay base
+`TEST_DATABASE_URL` local con sufijo `_test`.
+
+**Comprobaciones ejecutadas:** `npm run typecheck` sin errores, `npm test` con 59
+pruebas aprobadas y `npm run build:web` correcto.
+
 ## 2026-11-30 — T23: estadísticas calculadas por el servidor
 
 La pestaña Progreso ya no descarga todas las prácticas ni agrega en el navegador: consulta

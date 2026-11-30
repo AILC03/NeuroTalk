@@ -44,7 +44,7 @@ export function HomeScreen({ onLibrary, onScenario, onPractice, onProfile }: { o
       {remote.data.pending.length ? remote.data.pending.map((practice) => <PracticeCard key={practice.id} practice={practice} disabled={opening} onOpen={() => void open(practice)} onDelete={() => setSelected(practice)} />) : <Empty title="Tu próxima conversación te espera" description="Puedes iniciar una práctica y pausarla cuando lo necesites." />}
       {remote.data.recent.length ? <><Text style={ui.heading}>Prácticas recientes</Text>{remote.data.recent.map((practice) => <PracticeCard key={practice.id} practice={practice} onOpen={() => onPractice(practice.id)} />)}</> : null}
     </> : null}
-    <Text style={[ui.muted, { textAlign: "center", fontSize: 12 }]}>Modo de demostración · Respuestas simuladas, sin IA real.</Text>
+    <Text style={[ui.muted, { textAlign: "center", fontSize: 12 }]}>Cada práctica indica si usó el modelo real o el simulador. Esta actividad es descriptiva, no un diagnóstico.</Text>
     <ConfirmDialog visible={Boolean(selected)} title="¿Eliminar esta práctica pendiente?" description="Se eliminarán sus mensajes y se liberará un lugar para comenzar otra práctica." loading={opening} onConfirm={() => void remove()} onCancel={() => setSelected(null)} />
   </Page>;
 }

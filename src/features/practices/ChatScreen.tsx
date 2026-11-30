@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, type ComponentRef } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
 import { AppState, BackHandler, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { ArrowLeft, Check, LockKeyhole, Pause, SendHorizontal } from "../../components/icons";
 import { randomUUID } from "expo-crypto";
 import { api, ApiError } from "../../lib/api";
 import { difficultyLabel, messageLength } from "../../lib/format";
 import { useRemote } from "../../hooks/useRemote";
+import { useOperationPolling } from "../../hooks/useOperationPolling";
+import type { PollOutcome } from "../../hooks/polling";
 import { Badge, Button, Loading, Notice, ui } from "../../components/ui";
 import { colors } from "../../theme/tokens";
 import { uncertainSends } from "../../lib/pending";
@@ -20,21 +22,36 @@ export function ChatScreen({ id, onLeave, onResult }: { id: string; onLeave: () 
   }, [id]);
   const [text, setText] = useState(""); const [busy, setBusy] = useState(false); const [error, setError] = useState("");
   const [uncertain, setUncertain] = useState(() => uncertainSends.get(id) ?? null);
+  const [hidden, setHidden] = useState(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const status = remote.data?.practice.status;
-  const pending = remote.data?.practice.latestReply && ["PENDING", "PROCESSING"].includes(remote.data.practice.latestReply.status);
   const latest = useRef(remote.data?.practice); latest.current = remote.data?.practice;
+  const reply = remote.data?.practice.latestReply ?? null;
+  const pendingReply = reply && ["PENDING", "PROCESSING"].includes(reply.status) ? reply : null;
+  const closing = status === "CLOSING";
 
   useEffect(() => {
     if (uncertain && remote.data?.messages.some((message) => message.clientMessageId === uncertain.clientMessageId)) {
       uncertainSends.delete(id); setUncertain(null); setText("");
     }
   }, [remote.data?.messages, uncertain, id]);
-  useEffect(() => {
-    if (busy || !(status === "ACTIVE" || status === "CLOSING" || pending)) return;
-    const timer = setInterval(() => { void remote.reload(); }, 4000);
-    return () => clearInterval(timer);
-  }, [status, pending, busy, remote.reload]);
+
+  /** Solo lee el estado autoritativo; terminarlo no inicia otra generación. */
+  const consult = useCallback(async (): Promise<PollOutcome> => {
+    try {
+      if (pendingReply) {
+        const result = await api.reply(id, pendingReply.id);
+        await remote.reload();
+        if (result.status === "FAILED") return "failed";
+        return result.status === "READY" ? "done" : "pending";
+      }
+      const practice = await api.practice(id);
+      await remote.reload();
+      return practice.status === "CLOSING" ? "pending" : "done";
+    } catch { return "pending"; }
+  }, [id, pendingReply, remote.reload]);
+
+  const polling = useOperationPolling({ active: Boolean(pendingReply || closing) && !hidden, consult });
 
   async function action(task: () => Promise<unknown>) {
     setBusy(true); setError("");
@@ -55,8 +72,12 @@ export function ChatScreen({ id, onLeave, onResult }: { id: string; onLeave: () 
   }, []);
   useEffect(() => {
     const pause = () => { if (latest.current?.status === "ACTIVE") void api.pause(id, "LEFT_CHAT").then(() => remote.reload()).catch(() => {}); };
-    const subscription = AppState.addEventListener("change", (state) => { if (state !== "active") pause(); else void remote.reload(); });
-    const visibility = () => { if (document.visibilityState === "hidden") pause(); else void remote.reload(); };
+    const subscription = AppState.addEventListener("change", (state) => { if (state !== "active") { setHidden(true); pause(); } else { setHidden(false); void remote.reload(); } });
+    const visibility = () => {
+      const isHidden = document.visibilityState === "hidden";
+      setHidden(isHidden);
+      if (isHidden) pause(); else void remote.reload();
+    };
     if (Platform.OS === "web" && typeof document !== "undefined") document.addEventListener("visibilitychange", visibility);
     return () => { subscription.remove(); if (Platform.OS === "web" && typeof document !== "undefined") document.removeEventListener("visibilitychange", visibility); };
   }, [id, remote.reload]);
@@ -86,7 +107,7 @@ export function ChatScreen({ id, onLeave, onResult }: { id: string; onLeave: () 
       <View style={ui.row}><Pressable accessibilityRole="button" accessibilityLabel="Pausar y volver al inicio" onPress={() => void leave()} disabled={busy} style={{ padding: 9, backgroundColor: "white", borderRadius: 50 }}><ArrowLeft size={23} color={colors.ink} /></Pressable>
         <View style={{ backgroundColor: colors.mint, height: 42, width: 42, borderRadius: 21, justifyContent: "center", alignItems: "center" }}><Text style={{ color: colors.green, fontWeight: "700" }}>NT</Text></View>
         <View style={ui.flex}><Text style={ui.heading}>{practice.aiRole}</Text><Text style={[ui.muted, { fontSize: 12 }]}>{practice.scenarioTitle} · {difficultyLabel[practice.difficulty]}</Text></View>
-      </View><View style={ui.between}><View style={ui.row}><LockKeyhole size={14} color={colors.muted} /><Text style={[ui.muted, { fontSize: 12 }]}>Simulación de práctica, a tu ritmo.</Text></View><Badge>Simulada</Badge></View>
+      </View><View style={ui.between}><View style={ui.row}><LockKeyhole size={14} color={colors.muted} /><Text style={[ui.muted, { fontSize: 12 }]}>Práctica privada, a tu ritmo.</Text></View>{practice.provider === "GEMINI" ? <Badge>Gemini</Badge> : <Badge warning>Simulada</Badge>}</View>
     </View>
     <ScrollView testID="chat-messages" ref={scroll} contentContainerStyle={{ padding: 22, gap: 20 }} onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })} keyboardShouldPersistTaps="handled">
       {messages.length === 0 ? <Notice>Tu interlocutor te escucha. Puedes escribir el primer mensaje para comenzar.</Notice> : null}
@@ -96,17 +117,18 @@ export function ChatScreen({ id, onLeave, onResult }: { id: string; onLeave: () 
           <Text selectable style={[ui.body, { lineHeight: 25 }]}>{message.content}</Text><View style={{ flexDirection: "row", justifyContent: "flex-end", alignItems: "center", gap: 4 }}><Text style={[ui.muted, { fontSize: 11 }]}>{new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-digit" }).format(new Date(message.createdAt))}</Text>{message.role === "USER" ? <Check size={12} color={colors.muted} /> : null}</View>
         </View>
       </View>)}
-      {pending ? <Notice>Tu interlocutor está preparando una respuesta…</Notice> : null}
+      {pendingReply ? <Notice>Tu interlocutor está preparando una respuesta…</Notice> : null}
     </ScrollView>
     <View style={{ padding: 18, gap: 12, borderTopWidth: 1, borderColor: colors.border, backgroundColor: "white" }}>
       {error || remote.error ? <Notice error>{error || remote.error}</Notice> : null}
       {uncertain ? <><Notice>No pudimos confirmar el envío. Se conservará su identificador para reintentar sin duplicarlo.</Notice><Button title="Reintentar envío" loading={busy} onPress={() => void send()} /></> : null}
       {practice.limitWarning && !completed ? <Notice>Has enviado {practice.userMessageCount} de 30 mensajes. La práctica se cerrará al llegar a 30.</Notice> : null}
+      {polling.exhausted && !completed ? <><Notice>La respuesta sigue pendiente. Puedes consultar su estado en unos momentos; no se envió otra solicitud al modelo.</Notice><Button title="Consultar estado" secondary loading={polling.consulting} onPress={() => void polling.manual()} /></> : null}
       {paused ? <><Notice>{practice.pauseReason === "INACTIVITY" ? "La práctica se pausó después de 15 minutos sin actividad." : "Tu práctica está pausada. Puedes continuar cuando lo necesites."}</Notice><Button title="Reanudar práctica" loading={busy} onPress={() => void action(() => api.resume(id))} /></> : null}
-      {practice.latestReply?.status === "FAILED" && !completed && practice.status !== "CLOSING" ? <><Notice error>No se pudo completar la respuesta del personaje.</Notice><Button title="Reintentar respuesta" loading={busy} secondary onPress={() => void action(() => api.retryReply(id, practice.latestReply!.id))} /></> : null}
+      {practice.latestReply?.status === "FAILED" && !completed && practice.status !== "CLOSING" ? <><Notice error>{practice.latestReply.errorCode === "BLOCKED" ? "El contenido fue bloqueado por las políticas del proveedor. No se sustituyó por una respuesta simulada." : "No se pudo completar la respuesta del personaje."}</Notice><Button title="Reintentar respuesta" loading={busy} secondary onPress={() => void action(() => api.retryReply(id, practice.latestReply!.id))} /></> : null}
       {completed ? <><Notice>Terminaste esta práctica. Tus mensajes ya están guardados.</Notice><Button title="Ver resultado de la práctica" arrow onPress={onResult} /></> : practice.status === "CLOSING" ? <Notice>Finalizando práctica. No se aceptarán más mensajes.</Notice> : <>
-        {!paused ? <View style={[ui.row, { alignItems: "flex-end" }]}><TextInput accessibilityLabel="Escribe tu respuesta" placeholder="Escribe tu respuesta…" placeholderTextColor={colors.muted} multiline value={text} onChangeText={(value) => setText(Array.from(value).slice(0, 2000).join(""))} editable={!busy && !pending && !uncertain} maxLength={4000} style={[ui.input, ui.flex, { minHeight: 52, maxHeight: 130, paddingTop: 15 }]} />
-          <Pressable accessibilityRole="button" accessibilityLabel="Enviar mensaje" accessibilityState={{ disabled: busy || Boolean(pending) || Boolean(uncertain) || !text.trim() }} disabled={busy || Boolean(pending) || Boolean(uncertain) || !text.trim()} onPress={() => void send()} style={{ padding: 15, borderRadius: 18, backgroundColor: colors.green, opacity: busy || pending || uncertain || !text.trim() ? 0.5 : 1 }}><SendHorizontal size={23} color="white" /></Pressable></View> : null}
+        {!paused ? <View style={[ui.row, { alignItems: "flex-end" }]}><TextInput accessibilityLabel="Escribe tu respuesta" placeholder="Escribe tu respuesta…" placeholderTextColor={colors.muted} multiline value={text} onChangeText={(value) => setText(Array.from(value).slice(0, 2000).join(""))} editable={!busy && !pendingReply && !uncertain} maxLength={4000} style={[ui.input, ui.flex, { minHeight: 52, maxHeight: 130, paddingTop: 15 }]} />
+          <Pressable accessibilityRole="button" accessibilityLabel="Enviar mensaje" accessibilityState={{ disabled: busy || Boolean(pendingReply) || Boolean(uncertain) || !text.trim() }} disabled={busy || Boolean(pendingReply) || Boolean(uncertain) || !text.trim()} onPress={() => void send()} style={{ padding: 15, borderRadius: 18, backgroundColor: colors.green, opacity: busy || pendingReply || uncertain || !text.trim() ? 0.5 : 1 }}><SendHorizontal size={23} color="white" /></Pressable></View> : null}
         {!paused ? <View style={ui.between}><Text style={[ui.muted, { fontSize: 11 }]}>{messageLength(text)} / 2,000 caracteres</Text><Pressable accessibilityRole="button" accessibilityLabel="Pausar práctica" disabled={busy} onPress={() => void action(() => api.pause(id))} style={ui.row}><Pause size={14} color={colors.green} /><Text style={{ color: colors.green, fontSize: 13, fontWeight: "600" }}>Pausar</Text></Pressable></View> : null}
         <Button title="Finalizar práctica" danger loading={busy} onPress={() => void action(() => api.finish(id))} />
       </>}

@@ -227,7 +227,7 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     que solo lee. `useOperationPolling` lo conecta con React y limpia al desmontar.
     4 pruebas nuevas. La integración en el chat corresponde a T18.
 
-- [ ] **T18 — Recuperar chat y envíos inciertos.**
+- [x] **T18 — Recuperar chat y envíos inciertos.**
   - Dependencias: T16, T17.
   - RF: RF-21, RF-24–26, RF-30–34.
   - Pruebas: operación inicial, READY repetido, pérdida de respuesta HTTP, mensaje 30,
@@ -235,6 +235,12 @@ implementación, llamadas a producción o cambios del repositorio hermano.
   - **Hecho cuando:** el chat usa consultas acotadas, ordena/deduplica y no reenvía con
     UUID nuevo un envío ambiguo; límite de recuperación tras recarga documentado;
     cierre común con commit `feat`.
+  - **Cierre (30/11/2026):** el chat sustituye el intervalo permanente por
+    `useOperationPolling` (solo con operación pendiente o cierre), se detiene al ocultar
+    la pestaña y ofrece «Consultar estado» al agotar esperas sin declarar fallo. El envío
+    ambiguo conserva UUID y contenido; `BLOCKED` y `REPLY_SUPERSEDED` tienen mensajes
+    propios. Incluye la etiqueta del proveedor declarado de la práctica; el detalle por
+    respuesta y el aviso persistente de respaldo quedan en T19.
 
 - [ ] **T19 — Proveedor, respaldo y bloqueo visibles.**
   - Dependencias: T18.

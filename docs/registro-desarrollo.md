@@ -1,5 +1,23 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T18: chat con consultas acotadas y recuperación
+
+El chat dejó de recargar cada cuatro segundos sin condición. Ahora usa
+`useOperationPolling` cuando existe una operación pendiente o un cierre en curso, se
+detiene al ocultar la pestaña y al desmontar, y al agotar las esperas muestra «La
+respuesta sigue pendiente» con «Consultar estado», que solo vuelve a leer la operación.
+
+Se mantiene la recuperación de operaciones pendientes al abrir la práctica y el envío
+incierto con el mismo UUID y contenido. `BLOCKED` explica que el contenido fue bloqueado
+y no se sustituyó por una respuesta simulada. La cabecera muestra el proveedor declarado
+por el backend en lugar de afirmar siempre «simulada»; el origen por respuesta y el aviso
+persistente de respaldo corresponden a T19.
+
+**Comprobaciones ejecutadas:** `npm run typecheck` sin errores, `npm test` con 47
+pruebas aprobadas y `npm run build:web` correcto. No se conversó con un backend real ni
+se probó en navegador; la recuperación tras recarga conserva los límites documentados en
+el plan (los envíos inciertos viven solo en memoria).
+
 ## 2026-11-30 — T17: motor de consultas acotadas
 
 `src/hooks/polling.ts` implementa el ciclo de consultas aprobado: esperas de 1, 2, 3, 4

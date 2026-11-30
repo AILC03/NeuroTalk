@@ -268,12 +268,16 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     ofrece reintento. `NOT_AVAILABLE` e `INSUFFICIENT` se explican sin inventar
     observaciones. 3 pruebas nuevas. El detalle con citas queda en T21.
 
-- [ ] **T21 — Observaciones y citas de feedback.**
+- [x] **T21 — Observaciones y citas de feedback.**
   - Dependencias: T20.
   - RF: RF-38, RF-40, RF-50; RNF-05.
   - Pruebas: resumen/listas/recomendación, citas literales, fallbackUsed y texto no ejecutable.
   - **Hecho cuando:** READY se presenta sin contenido ficticio, puntuaciones ni
     regeneración/edición, con evidencia y respaldo visibles; cierre común con commit `feat`.
+  - **Cierre (30/11/2026):** `FeedbackPanel` muestra resumen, fortalezas, aspectos y
+    recomendación; cada observación presenta su cita literal como texto seleccionable, sin
+    HTML ejecutable. Indica `fallbackUsed` y recuerda que no es evaluación clínica. Un
+    READY no ofrece regenerar ni editar.
 
 - [ ] **T22 — Historial incremental y filtros.**
   - Dependencias: T04, T05, T08.

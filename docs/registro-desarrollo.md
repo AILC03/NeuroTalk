@@ -1,5 +1,17 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T21: observaciones con evidencia textual
+
+`FeedbackPanel` presenta la retroalimentación `READY`: resumen, fortalezas, aspectos por
+practicar y recomendación. Cada observación incluye su cita literal entre comillas como
+texto seleccionable, sin interpretar HTML ni convertir enlaces del modelo en acciones.
+Indica si se usó respaldo y recuerda que no es una evaluación clínica ni una calificación.
+No hay puntuaciones, niveles, comparaciones ni acciones para regenerar o editar.
+
+**Comprobaciones ejecutadas:** `npm run typecheck` sin errores y `npm run build:web`
+correcto. No se recibió feedback real de Gemini; no existen pruebas de componente para
+esta vista.
+
 ## 2026-11-30 — T20: solicitud y estados de retroalimentación
 
 El resultado dejó de mostrar un aviso genérico de «feedback futuro». Ahora presenta el

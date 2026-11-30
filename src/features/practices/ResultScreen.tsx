@@ -9,6 +9,7 @@ import type { PollOutcome } from "../../hooks/polling";
 import { BackHeader, Badge, Button, Card, Loading, Notice, Page, ui } from "../../components/ui";
 import { colors } from "../../theme/tokens";
 import { practiceOriginLabel } from "./provider";
+import { FeedbackPanel } from "./FeedbackPanel";
 import { canRequestFeedback, canRetryFeedback, feedbackStatusLabel, isPendingFeedback } from "./feedback";
 
 export function ResultScreen({ id, onHome, onRepeat, onConversation }: { id: string; onHome: () => void; onRepeat: (scenarioId: string) => void; onConversation: () => void }) {
@@ -43,10 +44,7 @@ export function ResultScreen({ id, onHome, onRepeat, onConversation }: { id: str
       <Card>
         <View style={ui.between}><Text style={ui.heading}>Retroalimentación</Text><Badge warning={!feedback}>{feedbackStatusLabel(status)}</Badge></View>
         {error ? <Notice error>{error}</Notice> : null}
-        {feedback ? <>
-          <Text style={ui.body}>{feedback.summary}</Text>
-          {feedback.fallbackUsed ? <Text style={[ui.muted, { fontSize: 12 }]}>Esta práctica usó respuestas simuladas en parte de la conversación.</Text> : null}
-        </> : null}
+        {feedback ? <FeedbackPanel feedback={feedback} /> : null}
         {!feedback && canRequestFeedback(status) ? <>
           <Text style={ui.muted}>Se genera solo cuando la solicitas. Usa la conversación de esta práctica; no hay puntuaciones ni diagnósticos.</Text>
           <Button title="Solicitar retroalimentación" loading={busy} onPress={() => void run(() => api.requestFeedback(id))} />

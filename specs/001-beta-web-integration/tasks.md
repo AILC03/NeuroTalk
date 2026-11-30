@@ -176,12 +176,15 @@ implementación, llamadas a producción o cambios del repositorio hermano.
   - **Hecho cuando:** se muestra resultado seguro y se refresca perfil cuando corresponda,
     sin bloquear práctica por falta de verificación; cierre común con commit `feat`.
 
-- [ ] **T14 — Solicitud de recuperación.**
+- [x] **T14 — Solicitud de recuperación.**
   - Dependencias: T05, T08.
   - RF: RF-15, RF-18, RF-48–49.
   - Pruebas: correo válido/inválido, cuenta inexistente, 202 genérico y rate limit.
   - **Hecho cuando:** el flujo público no enumera cuentas ni afirma entrega real de
     correo por recibir 202; cierre común con commit `feat`.
+  - **Cierre (30/11/2026):** el acceso ofrece «¿Olvidaste tu contraseña?», valida el
+    correo localmente y muestra un mensaje genérico que no confirma entrega ni
+    existencia. Los errores del backend se muestran con su mensaje seguro.
 
 - [ ] **T15 — Confirmación de nueva contraseña.**
   - Dependencias: T12, T14.

@@ -1,5 +1,15 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T14: solicitud de recuperación de contraseña
+
+El acceso incorpora el modo «¿Olvidaste tu contraseña?»: valida el correo en el cliente
+y envía la solicitud. La respuesta visible es genérica y no afirma que la cuenta exista
+ni que el correo se haya entregado; si el backend limita las solicitudes, se muestra su
+mensaje seguro. No se añadió `localStorage` ni se guarda el correo solicitado.
+
+**Comprobaciones ejecutadas:** `npm run typecheck` sin errores y `npm run build:web`
+correcto. No se envió ningún correo real ni se probó el flujo en navegador.
+
 ## 2026-11-30 — T12: captura y limpieza de enlaces de correo
 
 `src/navigation/actionLink.ts` interpreta `?verify=` y `?reset=` sin consumir nada:

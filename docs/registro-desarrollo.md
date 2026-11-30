@@ -1,5 +1,21 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T11: perfil, verificación de correo y revocación de IA
+
+El perfil muestra la zona horaria, el estado del correo y la vigencia del consentimiento
+`AI_PROCESSING`. La solicitud de verificación es explícita y, como el backend responde
+204 cuando la cuenta ya estaba verificada sin indicarlo en un cuerpo, la interfaz relee
+el perfil para informar el estado real. La revocación pide confirmación, informa que solo
+afecta a prácticas nuevas y no ofrece reactivación porque el backend no la implementa.
+
+Se corrigió un defecto del transporte: una respuesta `202` sin cuerpo se interpretaba
+como representación inválida. Ahora se acepta como operación aceptada y el `200` vacío
+sigue rechazándose.
+
+**Comprobaciones ejecutadas:** `npm run typecheck` sin errores, `npm test` con 36
+pruebas aprobadas (1 nueva) y `npm run build:web` correcto. No se envió correo real ni
+se probó la verificación de extremo a extremo.
+
 ## 2026-11-30 — T10: consentimientos explícitos en el registro
 
 El formulario de registro muestra tres casillas desmarcadas con los textos aprobados

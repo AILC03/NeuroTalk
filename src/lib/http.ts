@@ -26,14 +26,19 @@ export function createHttpClient(options: { baseUrl: string; web: boolean; fetch
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       });
       if (response.status === 204) return undefined as T;
-      const payload = await response.json().catch(() => null);
+      const raw = await response.text().catch(() => "");
+      let payload: unknown = null;
+      if (raw) { try { payload = JSON.parse(raw); } catch { payload = null; } }
       if (!response.ok) {
-        const message = typeof payload?.error?.message === "string" ? payload.error.message : "No se pudo completar la solicitud. Intenta nuevamente.";
-        const code = typeof payload?.error?.code === "string" ? payload.error.code : "REQUEST_FAILED";
+        const error = payload as { error?: { message?: unknown; code?: unknown; requestId?: unknown } } | null;
+        const message = typeof error?.error?.message === "string" ? error.error.message : "No se pudo completar la solicitud. Intenta nuevamente.";
+        const code = typeof error?.error?.code === "string" ? error.error.code : "REQUEST_FAILED";
         // El backend expone el identificador en la cabecera y también en el cuerpo.
-        const bodyId = typeof payload?.error?.requestId === "string" ? payload.error.requestId : undefined;
+        const bodyId = typeof error?.error?.requestId === "string" ? error.error.requestId : undefined;
         throw new ApiError(message, response.status, code, response.headers.get("X-Request-Id") ?? bodyId);
       }
+      // 202 puede aceptar la operación sin cuerpo (por ejemplo, solicitar verificación).
+      if (payload === null && response.status === 202) return undefined as T;
       if (payload === null || typeof payload !== "object") throw new ApiError("El servicio devolvió una respuesta no válida. Intenta nuevamente.", 502, "INVALID_RESPONSE");
       return payload as T;
     } catch (error) {

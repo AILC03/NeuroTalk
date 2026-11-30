@@ -56,7 +56,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     async update(name) {
       const expected = generation.current;
-      const value = await api.updateProfile(name);
+      await api.updateProfile(name);
+      // El PATCH no devuelve consentimientos: se relee el perfil completo.
+      const value = await api.me();
       apply(value, expected);
     },
     async remove(password) {

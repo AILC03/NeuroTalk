@@ -5,7 +5,7 @@ import { clearPendingSends, uncertainSends } from "./pending";
 import { ApiError, createHttpClient } from "./http";
 import { createSession } from "./session";
 import { createSessionCoordinator } from "./sessionCoordinator";
-import type { Acceptances } from "./types";
+import type { Acceptances, ConsentType } from "./types";
 export { ApiError } from "./http";
 
 export interface User {
@@ -122,4 +122,5 @@ export const api = {
   confirmVerification: (token: string) => request<void>("/auth/verification/confirm", "POST", { token }),
   requestPasswordReset: (email: string) => request<{ message?: string }>("/auth/password-reset/request", "POST", { email }),
   confirmPasswordReset: (token: string, newPassword: string) => request<void>("/auth/password-reset/confirm", "POST", { token, newPassword }),
+  revokeConsent: (type: ConsentType) => authorized<void>(`/users/me/consents/${type}`, "DELETE"),
 };

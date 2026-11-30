@@ -59,6 +59,12 @@ test("HTTP detecta timeout y conserva un error recuperable para idempotencia", a
   }) });
   await assert.rejects(client("/resource"), { code: "REQUEST_TIMEOUT", status: 0 });
 });
+test("HTTP acepta un 202 sin cuerpo y sigue rechazando contenido inválido", async () => {
+  const accepted = createHttpClient({ baseUrl: "http://localhost:3018", web: true, fetchImpl: async () => new Response(null, { status: 202 }) });
+  assert.equal(await accepted("/auth/verification/request", "POST"), undefined);
+  const invalid = createHttpClient({ baseUrl: "http://localhost:3018", web: true, fetchImpl: async () => new Response("", { status: 200 }) });
+  await assert.rejects(invalid("/recurso"), { code: "INVALID_RESPONSE" });
+});
 test("HTTP público no envía Authorization y toma el requestId del cuerpo", async () => {
   const client = createHttpClient({ baseUrl: "http://localhost:3018/api/v1", web: true, fetchImpl: async (url, init) => {
     assert.equal(String(url), "http://localhost:3018/api/v1/auth/verification/confirm");

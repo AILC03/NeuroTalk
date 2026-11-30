@@ -146,12 +146,16 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     `acceptances` al backend. Validación cubierta con pruebas unitarias; la comprobación
     en navegador queda pendiente de la base E2E (ver T09/T25).
 
-- [ ] **T11 — Perfil, verificación y revocación.**
+- [x] **T11 — Perfil, verificación y revocación.**
   - Dependencias: T03, T08.
   - RF: RF-10–13, RF-19, RF-47–49.
   - Pruebas: vigencia, confirmación de revocación, actualización de perfil, 202/204 y error.
   - **Hecho cuando:** se informa que revocar afecta solo prácticas nuevas y no se promete
     una acción sin contrato; cierre común con commit `feat`.
+  - **Cierre (30/11/2026):** el perfil muestra zona horaria, estado de correo y vigencia de
+    IA; la revocación pide confirmación y relee el perfil; la solicitud de verificación
+    distingue «ya estaba verificado» mediante el perfil, no por el código 202/204.
+    Se corrigió que un 202 sin cuerpo se interpretaba como respuesta inválida.
 
 - [ ] **T12 — Capturar y limpiar enlaces de acción.**
   - Dependencias: T02, T05, T08.

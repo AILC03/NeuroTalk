@@ -64,12 +64,15 @@ implementación, llamadas a producción o cambios del repositorio hermano.
   - **Hecho cuando:** la spec no promete reactivación o selección de proveedor sin
     contrato y los avisos están aprobados; cierre común con commit `docs`.
 
-- [ ] **T04 — Tipos y validación de contratos beta.**
+- [x] **T04 — Tipos y validación de contratos beta.**
   - Dependencias: T01.
   - RF: RF-05, RF-10, RF-22, RF-24–30, RF-35–46, RF-48.
   - Pruebas: DTO mínimos, estados válidos, listas, null y representación inválida.
   - **Hecho cuando:** tipos GEMINI/SIMULATED, feedback, consentimientos, filtros y
     estadísticas reflejan lo confirmado y typecheck pasa; cierre común con commit `feat`.
+  - **Cierre (30/11/2026):** `types.ts` modela proveedor GEMINI/SIMULATED, respaldo,
+    feedback, consentimientos, filtros y estadísticas; `contracts.ts` valida respuestas
+    en la frontera. `npm run typecheck` sin errores y 20 pruebas aprobadas (6 nuevas).
 
 - [ ] **T05 — Transporte público/autorizado testeable.**
   - Dependencias: T04.

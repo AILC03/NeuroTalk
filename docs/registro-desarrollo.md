@@ -1,5 +1,21 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T04: tipos y validación del contrato beta
+
+Se alineó `src/lib/types.ts` con el contrato verificado: proveedor `SIMULATED`/`GEMINI`,
+`providerModel`, `fallbackMode`, `hasFeedback`, origen (`provider`/`fallbackReason`) en
+mensajes, `FeedbackStatus`, feedback con citas de evidencia, consentimientos, filtros de
+historial y respuesta de estadísticas. Se eliminó `OPENAI` del tipo de proveedor.
+
+Se añadió `src/lib/contracts.ts` con validaciones mínimas de DTO (práctica, mensaje,
+respuesta de operación, feedback, resultado, perfil y estadísticas) que rechazan
+representaciones inválidas sin rellenar datos inventados. `tests/contracts.test.ts`
+cubre casos válidos e inválidos.
+
+**Comprobaciones ejecutadas:** `npm run typecheck` sin errores y `npm test` con 20
+pruebas aprobadas, 0 fallidas y 0 omitidas. No se probaron cookies, correo, Gemini ni
+despliegue. Las validaciones aún no se conectan a la fachada HTTP (T05).
+
 ## 2026-11-30 — T01: contrato REST verificado en código local
 
 Se documentó `specs/001-beta-web-integration/contract.md` a partir de la lectura del

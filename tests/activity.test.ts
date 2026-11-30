@@ -7,8 +7,8 @@ import { clearPendingSends, uncertainSends } from "../src/lib/pending";
 
 function practice(extra: Partial<Practice> = {}): Practice {
   return { id: "practice", scenarioId: "scenario", scenarioTitle: "Entrevista", category: "WORK", aiRole: "Reclutador", difficulty: "MEDIUM",
-    provider: "SIMULATED", status: "COMPLETED", customContext: {}, userMessageCount: 1, messageCount: 3, remainingUserMessages: 29,
-    limitWarning: false, practiceDurationSeconds: 120, feedbackStatus: "NOT_AVAILABLE", latestReply: null,
+    provider: "SIMULATED", providerModel: null, status: "COMPLETED", customContext: {}, userMessageCount: 1, messageCount: 3, remainingUserMessages: 29,
+    limitWarning: false, practiceDurationSeconds: 120, feedbackStatus: "NOT_AVAILABLE", fallbackMode: false, hasFeedback: false, latestReply: null,
     startedAt: "2026-10-16T12:00:00Z", pausedAt: null, finishedAt: "2026-10-16T12:02:00Z", pauseReason: null, finishReason: "USER_REQUEST", ...extra };
 }
 test("indicadores vacíos no inventan actividad", () => {
@@ -18,7 +18,7 @@ test("indicadores vacíos no inventan actividad", () => {
   assert.ok(result.categories.every((item) => item.percentage === 0));
 });
 test("excluye sesiones sin participación, pausadas y de otro proveedor", () => {
-  const result = activity([practice(), practice({ userMessageCount: 0 }), practice({ status: "PAUSED" }), practice({ provider: "OPENAI" })], "America/Tijuana");
+  const result = activity([practice(), practice({ userMessageCount: 0 }), practice({ status: "PAUSED" }), practice({ provider: "GEMINI" })], "America/Tijuana");
   assert.equal(result.total, 1); assert.equal(result.seconds, 120); assert.equal(result.categories[0]!.percentage, 100);
 });
 test("semana y fecha respetan la zona horaria, no UTC del cierre", () => {

@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
-import type { CreatePractice, Message, Page, Practice, PracticeResult, Reply, Scenario } from "./types";
+import type { CreatePractice, Message, Page, Practice, PracticeResult, Reply, Scenario, SentMessage, UserConsent } from "./types";
 import { clearPendingSends, uncertainSends } from "./pending";
 import { ApiError, createHttpClient } from "./http";
 export { ApiError } from "./http";
@@ -11,6 +11,8 @@ export interface User {
   email: string;
   timeZone: string;
   emailVerifiedAt: string | null;
+  /** Presente en `GET /users/me`; registro y PATCH no lo devuelven. */
+  consents?: UserConsent[];
 }
 interface Tokens { accessToken: string; expiresIn: number; refreshToken?: string }
 
@@ -115,7 +117,7 @@ export const api = {
     } while (cursor);
     return items;
   },
-  sendMessage: (id: string, input: { clientMessageId: string; content: string }) => authorized<{ message: Message; replyOperationId: string; practice: Practice }>(`/practices/${id}/messages`, "POST", input),
+  sendMessage: (id: string, input: { clientMessageId: string; content: string }) => authorized<{ message: SentMessage; replyOperationId: string; practice: Practice }>(`/practices/${id}/messages`, "POST", input),
   reply: (id: string, operationId: string) => authorized<Reply & { message: Message | null }>(`/practices/${id}/replies/${operationId}`),
   retryReply: (id: string, operationId: string) => authorized<Reply>(`/practices/${id}/replies/${operationId}/retry`, "POST"),
   pause: (id: string, reason: "USER_REQUEST" | "LEFT_CHAT" = "USER_REQUEST") => authorized<Practice>(`/practices/${id}/pause`, "POST", { reason }),

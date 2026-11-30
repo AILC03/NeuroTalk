@@ -1,5 +1,21 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T23: estadísticas calculadas por el servidor
+
+La pestaña Progreso ya no descarga todas las prácticas ni agrega en el navegador: consulta
+`GET /statistics` con proveedor explícito (Gemini por defecto, simuladas como opción
+separada) y el periodo calculado en la zona del perfil. Muestra totales, los últimos días
+con actividad que devuelve el servidor, categorías y dificultad con porcentajes sobre
+`totals.practices`, y el escenario frecuente sin elegir ganador cuando hay empate. El
+texto recuerda que las cifras son descriptivas y no una calificación.
+
+`activity.ts` deja de alimentar la interfaz. Se conserva el archivo y sus pruebas hasta
+decidir su eliminación, porque el plan prohíbe borrar código sin revisar referencias.
+
+**Comprobaciones ejecutadas:** `npm run typecheck` sin errores, `npm test` con 59
+pruebas aprobadas (3 nuevas) y `npm run build:web` correcto. No se consultaron
+estadísticas reales ni se verificó el cambio de zona horaria en navegador.
+
 ## 2026-11-30 — T22: historial incremental con filtros
 
 El historial dejó de descargar todas las páginas al abrir la pestaña. Ahora solicita la

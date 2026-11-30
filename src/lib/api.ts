@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
-import type { CreatePractice, FeedbackView, Message, Page, Practice, PracticeFilters, PracticeResult, Reply, Scenario, SentMessage, UserConsent } from "./types";
+import type { CreatePractice, FeedbackView, Message, Page, Practice, PracticeFilters, PracticeResult, Provider, Reply, Scenario, SentMessage, Statistics, UserConsent } from "./types";
 import { clearPendingSends, uncertainSends } from "./pending";
 import { ApiError, createHttpClient } from "./http";
 import { createSession } from "./session";
@@ -96,8 +96,7 @@ export const api = {
   scenario: (id: string) => authorized<Scenario>(`/scenarios/${id}`),
   createPractice: (input: CreatePractice) => authorized<Practice>("/practices", "POST", input),
   practice: (id: string) => authorized<Practice>(`/practices/${id}`),
-  practices: (options: PracticeFilters & { cursor?: string; limit?: number } = {}) => {
-    const params = new URLSearchParams({ limit: String(options.limit ?? 20) });
+  practices: (options: PracticeFilters & { cursor?: string; limit?: number } = {}) => {    const params = new URLSearchParams({ limit: String(options.limit ?? 20) });
     for (const [key, value] of Object.entries(options)) {
       if (key !== "limit" && value !== undefined && value !== "") params.set(key, String(value));
     }
@@ -128,4 +127,10 @@ export const api = {
   requestPasswordReset: (email: string) => request<{ message?: string }>("/auth/password-reset/request", "POST", { email }),
   confirmPasswordReset: (token: string, newPassword: string) => request<void>("/auth/password-reset/confirm", "POST", { token, newPassword }),
   revokeConsent: (type: ConsentType) => authorized<void>(`/users/me/consents/${type}`, "DELETE"),
+  statistics: (options: { provider: Provider; from?: string; to?: string }) => {
+    const params = new URLSearchParams({ provider: options.provider });
+    if (options.from) params.set("from", options.from);
+    if (options.to) params.set("to", options.to);
+    return authorized<Statistics>(`/statistics?${params}`);
+  },
 };

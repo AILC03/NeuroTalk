@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { api } from "../../lib/api";
 import type { Practice, Provider } from "../../lib/types";
-import { categoryLabel, duration } from "../../lib/format";
+import { categoryLabel, difficultyLabel, duration } from "../../lib/format";
 import { useRemote } from "../../hooks/useRemote";
 import { Badge, Button, Card, ConfirmDialog, Empty, Loading, Notice, Page, ui } from "../../components/ui";
 import { colors, categoryColors } from "../../theme/tokens";
 import { useAuth } from "../auth/AuthProvider";
 import { PracticeCard } from "../practices/PracticeCard";
-import { activity } from "./activity";
 import { periodFrom, type PeriodKey } from "./period";
+import { formatDay, frequentScenarioText, recentActivity, share } from "./statisticsView";
 
 const periods: { key: PeriodKey; label: string }[] = [
   { key: "30d", label: "Últimos 30 días" },
@@ -25,17 +25,11 @@ const origins: { key: Provider | "ALL"; label: string }[] = [
 export function ProgressScreen({ onResult }: { onResult: (id: string) => void }) {
   const { user } = useAuth();
   const timeZone = user?.timeZone ?? "America/Tijuana";
-  const remote = useRemote(async () => {
-    const items: Practice[] = []; let cursor: string | null = null;
-    do { const page = await api.practices({ status: "COMPLETED", ...(cursor ? { cursor } : {}) }); items.push(...page.items); cursor = page.nextCursor; } while (cursor);
-    return items;
-  }, []);
   const [tab, setTab] = useState<"progress" | "history">("progress"); const [selected, setSelected] = useState<Practice | null>(null);
   const [busy, setBusy] = useState(false); const [error, setError] = useState("");
-  const data = remote.data ? activity(remote.data, timeZone) : null;
-  const weeklyCount = data?.week.reduce((sum, day) => sum + day.count, 0) ?? 0;
 
   const [provider, setProvider] = useState<Provider | "ALL">("ALL");
+  const [statsProvider, setStatsProvider] = useState<Provider>("GEMINI");
   const [period, setPeriod] = useState<PeriodKey>("30d");
   const [items, setItems] = useState<Practice[]>([]); const [cursor, setCursor] = useState<string | null>(null);
   const [loadingHistory, setLoadingHistory] = useState(false); const [historyError, setHistoryError] = useState("");
@@ -43,6 +37,7 @@ export function ProgressScreen({ onResult }: { onResult: (id: string) => void })
   const request = useRef(0);
   const filterKey = `${provider}|${period}|${timeZone}|${retry}`;
 
+  const stats = useRemote(() => api.statistics({ provider: statsProvider, ...(periodFrom(period, timeZone) ? { from: periodFrom(period, timeZone)! } : {}) }), [statsProvider, period, timeZone]);
   useEffect(() => {
     if (tab !== "history") return;
     const current = ++request.current;
@@ -69,7 +64,7 @@ export function ProgressScreen({ onResult }: { onResult: (id: string) => void })
   async function remove() {
     if (!selected) return;
     setBusy(true); setError("");
-    try { await api.deletePractice(selected.id); setSelected(null); setItems((current) => current.filter((item) => item.id !== selected.id)); await remote.reload(); }
+    try { await api.deletePractice(selected.id); setSelected(null); setItems((current) => current.filter((item) => item.id !== selected.id)); setRetry((current) => current + 1); await stats.reload(); }
     catch (failure) { setSelected(null); setError(failure instanceof Error ? failure.message : "No se pudo eliminar la práctica."); }
     finally { setBusy(false); }
   }
@@ -79,17 +74,19 @@ export function ProgressScreen({ onResult }: { onResult: (id: string) => void })
   }, {});
   return <Page><View style={{ gap: 8 }}><Text accessibilityRole="header" style={ui.title}>{tab === "progress" ? "Mi progreso" : "Historial"}</Text><Text style={ui.muted}>{tab === "progress" ? "Cada conversación cuenta." : "Revisa las situaciones que has practicado."}</Text></View>
     <View accessibilityRole="tablist" style={{ flexDirection: "row", backgroundColor: "#e9ede5", padding: 5, borderRadius: 17 }}>{(["progress", "history"] as const).map((value) => <Pressable key={value} accessibilityRole="tab" accessibilityLabel={value === "progress" ? "Ver progreso" : "Ver historial"} accessibilityState={{ selected: tab === value }} aria-selected={tab === value} onPress={() => setTab(value)} style={{ flex: 1, padding: 13, borderRadius: 13, alignItems: "center", backgroundColor: tab === value ? "white" : "transparent" }}><Text style={{ color: colors.greenDark, fontWeight: "700" }}>{value === "progress" ? "Progreso" : "Historial"}</Text></Pressable>)}</View>
-    {error || remote.error ? <><Notice error>{error || remote.error}</Notice><Button title="Reintentar carga" secondary onPress={() => void remote.reload()} /></> : null}
-    {remote.loading ? <Loading label="Consultando prácticas guardadas…" /> : null}
-    {data && !remote.loading && tab === "progress" ? <>
-      <Badge>Actividad de prácticas simuladas</Badge>
-      <View style={{ flexDirection: "row", gap: 14 }}><Card style={{ flex: 1 }}><Text style={[ui.title, { color: colors.green }]}>{data.total}</Text><Text style={ui.muted}>Sesiones realizadas</Text></Card><Card style={{ flex: 1 }}><Text style={[ui.title, { color: colors.green, fontSize: 27 }]}>{data.seconds ? duration(data.seconds) : "0 min"}</Text><Text style={ui.muted}>Tiempo de práctica</Text></Card></View>
-      <Card><Text style={ui.heading}>Actividad esta semana</Text><Text style={ui.muted}>{weeklyCount} {weeklyCount === 1 ? "sesión" : "sesiones"} · {Math.floor(data.week.reduce((sum, day) => sum + day.seconds, 0) / 60)} minutos</Text>
-        <View accessibilityLabel="Sesiones realizadas de lunes a domingo" style={{ flexDirection: "row", gap: 14, height: 105, alignItems: "flex-end" }}>{data.week.map((day) => <View key={day.key} style={{ flex: 1, alignItems: "center", gap: 7 }}><Text style={[ui.muted, { fontSize: 11 }]}>{day.count}</Text><View style={{ width: "80%", maxWidth: 34, height: day.count ? Math.max(8, day.count / Math.max(1, ...data.week.map((entry) => entry.count)) * 64) : 2, borderRadius: 5, backgroundColor: day.count ? colors.green : colors.border }} /><Text style={ui.muted}>{day.label}</Text></View>)}</View>
-      </Card>
-      <Card><Text style={ui.heading}>Categorías practicadas</Text>{data.categories.map((item) => <View key={item.category} style={{ gap: 6 }}><View style={ui.between}><Text style={ui.muted}>{categoryLabel[item.category]}</Text><Text style={{ color: categoryColors[item.category].foreground, fontWeight: "700" }}>{item.percentage}%</Text></View><View style={{ height: 7, backgroundColor: "#edf0ea", borderRadius: 5 }}><View style={{ height: 7, width: `${item.percentage}%`, borderRadius: 5, backgroundColor: item.category === "WORK" ? colors.green : item.category === "ACADEMIC" ? "#998bb7" : "#dda66b" }} /></View></View>)}</Card>
-      {data.mostPracticed ? <Card style={{ backgroundColor: colors.mint }}><Text style={[ui.label, { color: colors.green }]}>{data.tied ? "Uno de tus escenarios más practicados" : "Tu escenario más practicado"}</Text><Text style={ui.heading}>{data.mostPracticed.title}</Text><Text style={ui.muted}>{data.mostPracticed.count} {data.mostPracticed.count === 1 ? "sesión" : "sesiones"} · Sigue practicando a tu ritmo.</Text></Card> : <Empty title="Cada práctica es un comienzo" description="Cuando finalices una conversación con participación, aparecerá en estos indicadores." />}
-      <Text style={[ui.muted, { fontSize: 12 }]}>Actividad calculada a partir de todas tus prácticas simuladas finalizadas con al menos un mensaje tuyo. No es una calificación de comunicación. Zona: {timeZone}. Porcentajes redondeados.</Text>
+    {error || stats.error ? <><Notice error>{error || stats.error}</Notice><Button title="Reintentar carga" secondary onPress={() => void stats.reload()} /></> : null}
+    {tab === "progress" && stats.loading && !stats.data ? <Loading label="Consultando tu actividad…" /> : null}
+    {tab === "progress" && stats.data ? <>
+      <View style={{ gap: 8 }}><Text style={ui.label}>Proveedor de estas cifras</Text><View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{origins.filter((option) => option.key !== "ALL").map((option) => <Pressable key={option.key} accessibilityRole="radio" accessibilityLabel={`Cifras de ${option.label}`} accessibilityState={{ checked: statsProvider === option.key }} aria-checked={statsProvider === option.key} onPress={() => setStatsProvider(option.key as Provider)} style={{ paddingVertical: 9, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: statsProvider === option.key ? colors.green : colors.border, backgroundColor: statsProvider === option.key ? colors.mint : "white" }}><Text style={{ color: statsProvider === option.key ? colors.greenDark : colors.muted, fontWeight: "600" }}>{option.label}</Text></Pressable>)}</View></View>
+      <View style={{ gap: 8 }}><Text style={ui.label}>Periodo</Text><View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{periods.map((option) => <Pressable key={option.key} accessibilityRole="radio" accessibilityLabel={`Periodo ${option.label}`} accessibilityState={{ checked: period === option.key }} aria-checked={period === option.key} onPress={() => setPeriod(option.key)} style={{ paddingVertical: 9, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: period === option.key ? colors.green : colors.border, backgroundColor: period === option.key ? colors.mint : "white" }}><Text style={{ color: period === option.key ? colors.greenDark : colors.muted, fontWeight: "600" }}>{option.label}</Text></Pressable>)}</View></View>
+      <Badge>Actividad descriptiva · {stats.data.provider === "GEMINI" ? "Gemini" : "Simuladas"}</Badge>
+      <Text style={[ui.muted, { fontSize: 12 }]}>Periodo: {formatDay(stats.data.period.from.slice(0, 10))} a {formatDay(stats.data.period.to.slice(0, 10))} · Zona {stats.data.period.timeZone}</Text>
+      <View style={{ flexDirection: "row", gap: 14 }}><Card style={{ flex: 1 }}><Text style={[ui.title, { color: colors.green }]}>{stats.data.totals.practices}</Text><Text style={ui.muted}>Prácticas registradas</Text></Card><Card style={{ flex: 1 }}><Text style={[ui.title, { color: colors.green, fontSize: 27 }]}>{stats.data.totals.seconds ? duration(stats.data.totals.seconds) : "0 min"}</Text><Text style={ui.muted}>Tiempo de práctica</Text></Card></View>
+      <Card><Text style={ui.heading}>Días con actividad</Text>{recentActivity(stats.data.activity).length ? recentActivity(stats.data.activity).map((day) => <View key={day.date} style={ui.between}><Text style={ui.muted}>{formatDay(day.date)}</Text><Text style={ui.body}>{day.practices} {day.practices === 1 ? "práctica" : "prácticas"} · {duration(day.seconds)}</Text></View>) : <Text style={ui.muted}>No hay días con actividad en este periodo.</Text>}<Text style={[ui.muted, { fontSize: 12 }]}>Se muestran los últimos días registrados; no se rellenan días sin actividad.</Text></Card>
+      <Card><Text style={ui.heading}>Categorías practicadas</Text>{stats.data.byCategory.length ? stats.data.byCategory.map((item) => { const value = share(item.practices, stats.data!.totals.practices); return <View key={item.category} style={{ gap: 6 }}><View style={ui.between}><Text style={ui.muted}>{categoryLabel[item.category]}</Text><Text style={{ color: categoryColors[item.category].foreground, fontWeight: "700" }}>{item.practices} · {value}%</Text></View><View style={{ height: 7, backgroundColor: "#edf0ea", borderRadius: 5 }}><View style={{ height: 7, width: `${value}%`, borderRadius: 5, backgroundColor: item.category === "WORK" ? colors.green : item.category === "ACADEMIC" ? "#998bb7" : "#dda66b" }} /></View></View>; }) : <Text style={ui.muted}>Sin prácticas en este periodo.</Text>}</Card>
+      <Card><Text style={ui.heading}>Dificultad</Text>{stats.data.byDifficulty.length ? stats.data.byDifficulty.map((item) => <View key={item.difficulty} style={ui.between}><Text style={ui.muted}>{difficultyLabel[item.difficulty]}</Text><Text style={ui.body}>{item.practices} · {share(item.practices, stats.data!.totals.practices)}%</Text></View>) : <Text style={ui.muted}>Sin prácticas en este periodo.</Text>}</Card>
+      <Card style={{ backgroundColor: colors.mint }}><Text style={[ui.label, { color: colors.green }]}>Escenario frecuente</Text><Text style={ui.body}>{frequentScenarioText(stats.data)}</Text>{stats.data.frequentScenarioTie ? <Text style={[ui.muted, { fontSize: 12 }]}>No se elige un escenario como ganador.</Text> : null}</Card>
+      <Text style={[ui.muted, { fontSize: 12 }]}>{stats.data.eligibleDefinition} Estas cifras son descriptivas: no son una calificación de comunicación ni una prueba de mejora.</Text>
     </> : null}
     {tab === "history" ? <>
       <View style={{ gap: 8 }}><Text style={ui.label}>Proveedor</Text><View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{origins.map((option) => <Pressable key={option.key} accessibilityRole="radio" accessibilityLabel={`Proveedor ${option.label}`} accessibilityState={{ checked: provider === option.key }} aria-checked={provider === option.key} onPress={() => setProvider(option.key)} style={{ paddingVertical: 9, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: provider === option.key ? colors.green : colors.border, backgroundColor: provider === option.key ? colors.mint : "white" }}><Text style={{ color: provider === option.key ? colors.greenDark : colors.muted, fontWeight: "600" }}>{option.label}</Text></Pressable>)}</View></View>

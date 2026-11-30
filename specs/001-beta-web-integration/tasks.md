@@ -290,13 +290,18 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     en la zona del perfil; las tarjetas indican si existe retroalimentación sin cargarla.
     3 pruebas nuevas del cálculo de periodo.
 
-- [ ] **T23 — Estadísticas autoritativas.**
+- [x] **T23 — Estadísticas autoritativas.**
   - Dependencias: T22.
   - RF: RF-43–46, RF-50.
   - Pruebas: GEMINI inicial/SIMULATED separado, zona/DST, totales, categorías,
     dificultad, vacío, empate múltiple y porcentajes sobre totals.practices.
   - **Hecho cuando:** actividad usa GET statistics y no agrega las páginas del historial;
     no presenta métricas como mejora; cierre común con commit `feat`.
+  - **Cierre (30/11/2026):** la pestaña Progreso consume `/statistics` con proveedor
+    explícito (Gemini por defecto) y periodo de la zona del perfil. Muestra totales,
+    días con actividad, categorías y dificultad con porcentajes sobre
+    `totals.practices`, y el escenario frecuente sin elegir ganador si hay empate.
+    `activity.ts` deja de alimentar la interfaz. 3 pruebas nuevas.
 
 - [ ] **T24 — Invalidación por borrados y textos veraces.**
   - Dependencias: T11, T19, T21, T23.

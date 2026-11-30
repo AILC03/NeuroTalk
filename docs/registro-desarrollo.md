@@ -1,5 +1,16 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T03: textos de consentimiento aprobados
+
+Se creó `docs/avisos-consentimiento.md` con los tres textos aprobados para el registro
+(aviso de privacidad, procesamiento con IA y mayoría de edad), la advertencia de datos
+ficticios y el alcance de la revocación, todos sobre la versión `beta-1` que registra el
+backend. Se documentó que no existe reaceptación y lo que falta antes de la entrega
+final: aviso de privacidad completo y condiciones del nivel gratuito de Gemini.
+
+Actividad documental: no se modificó código, no se ejecutaron pruebas y no se enlazó
+ningún documento legal inexistente.
+
 ## 2026-11-30 — T02: decisiones sobre espera agotada y enlaces conflictivos
 
 El responsable aprobó que, al agotar las esperas, el cliente muestre que la respuesta

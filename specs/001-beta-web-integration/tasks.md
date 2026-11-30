@@ -59,12 +59,15 @@ implementación, llamadas a producción o cambios del repositorio hermano.
   - **Cierre (30/11/2026):** aprobadas «Consultar estado» sin declarar fallo y el rechazo
     neutral de enlaces con `verify` y `reset` simultáneos o parámetros repetidos.
 
-- [ ] **T03 — Acordar consentimiento revocado y avisos.**
+- [x] **T03 — Acordar consentimiento revocado y avisos.**
   - Dependencias: T01. Requiere decisiones/textos del responsable para DA-03 y DA-06.
   - RF: RF-01–03, RF-10–12, RF-19.
   - Verificación: textos, versiones/enlaces y recorrido permitido tras revocar.
   - **Hecho cuando:** la spec no promete reactivación o selección de proveedor sin
     contrato y los avisos están aprobados; cierre común con commit `docs`.
+  - **Cierre (30/11/2026):** `docs/avisos-consentimiento.md` fija los tres textos con
+    versión `beta-1`, la advertencia de datos ficticios y el alcance de la revocación.
+    El aviso completo y las condiciones de Gemini quedan como pendientes del responsable.
 
 - [x] **T04 — Tipos y validación de contratos beta.**
   - Dependencias: T01.

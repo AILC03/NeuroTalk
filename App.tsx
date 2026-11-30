@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from "./src/features/auth/AuthProvider";
 import { AuthScreen } from "./src/features/auth/AuthScreen";
 import { ActionConflictScreen } from "./src/features/auth/ActionConflictScreen";
 import { ResetPasswordScreen } from "./src/features/auth/ResetPasswordScreen";
+import { VerifyScreen } from "./src/features/auth/VerifyScreen";
 import { useActionLink } from "./src/navigation/useActionLink";
 import { HomeScreen } from "./src/features/home/HomeScreen";
 import { LibraryScreen } from "./src/features/scenarios/LibraryScreen";
@@ -68,6 +69,7 @@ function Root() {
   const auth = useAuth();
   const { link, dismiss } = useActionLink();
   if (link?.kind === "conflict") return <ActionConflictScreen reason={link.reason} onDone={dismiss} />;
+  if (link?.kind === "verify") return <VerifyScreen token={link.token} onDone={dismiss} />;
   if (link?.kind === "reset") return <ResetPasswordScreen token={link.token} onDone={dismiss} />;
   return auth.initializing ? <Loading label="Preparando NeuroTalk…" /> : auth.user ? <PrivateApp key={auth.user.id} /> : <AuthScreen />;
 }

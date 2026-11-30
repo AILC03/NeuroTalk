@@ -1,5 +1,20 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T13: confirmación de correo desde el enlace
+
+`VerifyScreen` atiende `?verify=`: confirma el token una sola vez al montar, con
+transporte público y sin `Authorization`, y refresca el perfil cuando hay sesión para no
+depender de un estado local. Distingue enlace inválido, usado o vencido (mensaje neutral)
+de un error de red; en este último caso no repite la petición automáticamente, porque el
+token es de un solo uso, y deja el reintento a una acción explícita del usuario.
+
+`Root` resuelve verificación, restablecimiento y enlaces ambiguos antes de decidir entre
+acceso y aplicación privada. La falta de verificación no bloquea ninguna otra pantalla.
+
+**Comprobaciones ejecutadas:** `npm run typecheck` sin errores y `npm run build:web`
+correcto. No se abrió un enlace real ni se consumió un token; esa comprobación requiere
+correo real y queda pendiente (T29).
+
 ## 2026-11-30 — T15: confirmación de nueva contraseña y enlaces ambiguos
 
 `ResetPasswordScreen` atiende `?reset=`: pide la nueva contraseña dos veces, aplica las

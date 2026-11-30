@@ -169,12 +169,16 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     T13 (verificación) y T15 (restablecimiento) para no dejar una pantalla provisional.
     4 pruebas nuevas.
 
-- [ ] **T13 — Confirmación de correo.**
+- [x] **T13 — Confirmación de correo.**
   - Dependencias: T12.
   - RF: RF-13–14, RF-18–19.
   - Pruebas: éxito, inválido/vencido/consumido genérico, sin Authorization y sin doble consumo.
   - **Hecho cuando:** se muestra resultado seguro y se refresca perfil cuando corresponda,
     sin bloquear práctica por falta de verificación; cierre común con commit `feat`.
+  - **Cierre (30/11/2026):** `VerifyScreen` confirma una sola vez al montar con transporte
+    público (sin Bearer), refresca el perfil si hay sesión, distingue enlace inválido de
+    error de red y solo reintenta con acción explícita. La falta de verificación no
+    bloquea ninguna otra pantalla.
 
 - [x] **T14 — Solicitud de recuperación.**
   - Dependencias: T05, T08.

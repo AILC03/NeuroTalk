@@ -27,9 +27,31 @@ Comprobaciones: typecheck, pruebas unitarias y E2E web aisladas sobre PostgreSQL
 ```powershell
 npm run typecheck
 npm test
-npm run test:e2e
 npm run build:web
 ```
+
+### Pruebas E2E web
+
+`npm run test:e2e` arranca el backend aislado y Expo Web. El backend **se niega a
+iniciar** sin una base local dedicada con sufijo `_test`; no usa la base de desarrollo ni
+Supabase.
+
+```powershell
+# La contraseña vive en el contenedor; no se versiona ni se escribe en .env.
+$pw = ((docker inspect neurotalk-test-db --format '{{range .Config.Env}}{{println .}}{{end}}') |
+  Where-Object { $_ -like 'POSTGRES_PASSWORD=*' }) -replace '^POSTGRES_PASSWORD=',''
+$env:TEST_DATABASE_URL = "postgresql://neurotalk:$([uri]::EscapeDataString($pw.Trim()))@127.0.0.1:55432/neurotalk_test"
+npm run test:e2e
+```
+
+El contenedor `neurotalk-test-db` (imagen `postgres:18-alpine`, puerto `55432`) debe estar
+iniciado: `docker start neurotalk-test-db`. Las migraciones se aplican una vez con
+`npm run db:migrate:test` desde `neurotalk-api` y la misma variable.
+
+Guiones actuales: `e2e/web.spec.ts` (recorrido general) y `e2e/session.spec.ts` (dos
+pestañas, enlaces públicos y sesión compartida). Los E2E usan Edge headless, un worker,
+1366×900 y 390×844. **No son pruebas Android.** El backend E2E corre en modo `SIMULATED`:
+no consume cuota de Gemini ni envía correos reales.
 
 ## Pantallas del Avance 2
 

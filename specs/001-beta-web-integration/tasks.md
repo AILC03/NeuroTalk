@@ -125,13 +125,18 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     La restauración fallida ya no se presenta como sesión vencida. 2 pruebas nuevas;
     34 aprobadas y exportación web correcta.
 
-- [ ] **T09 — Prueba web de sesión compartida.**
+- [x] **T09 — Prueba web de sesión compartida.**
   - Dependencias: T08.
   - RF: RF-05–09, RF-17.
   - Pruebas: dos páginas del mismo contexto, cookie compartida, recarga, refresh y logout,
     con transporte controlado y sin credenciales en capturas/trazas.
   - **Hecho cuando:** se demuestra una renovación a la vez y limpieza entre pestañas;
     se indica que no prueba cookies Render/Vercel; cierre común con commit `test`.
+  - **Cierre (30/11/2026):** `e2e/session.spec.ts` con 5 casos ejecutados contra el backend
+    aislado: recarga simultánea en dos pestañas, cierre remoto con aviso, enlaces
+    ambiguos, token inválido y enlace público con sesión activa. Todos aprobaron en Edge
+    headless; demuestra Web Locks y BroadcastChannel en ese navegador. No prueba cookies
+    entre Vercel y Render.
 
 ## C. Registro, perfil y correo
 

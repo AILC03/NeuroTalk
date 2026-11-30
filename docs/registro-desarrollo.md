@@ -1,5 +1,30 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T09: sesión compartida en dos pestañas (E2E real)
+
+Se habilitó el entorno E2E con el contenedor Docker `neurotalk-test-db`
+(`postgres:18-alpine`, puerto 55432, base `neurotalk_test`). El backend de pruebas rechaza
+cualquier base que no sea local con sufijo `_test`, así que no toca Supabase ni la base de
+desarrollo. Las siete migraciones ya estaban aplicadas.
+
+Se añadió `e2e/support.ts` (alta con consentimientos y limpieza de cuenta ficticia) y
+`e2e/session.spec.ts` con cinco casos. Resultado real en Edge headless:
+
+- Recarga simultánea en dos pestañas: ambas conservan la sesión (renovación serializada).
+- Cierre de sesión en una pestaña: la otra recibe el aviso y vuelve al acceso sin mostrar
+  el nombre del usuario.
+- Enlace con `verify` y `reset`: no consume nada, limpia la URL y ofrece volver.
+- Verificación con token inválido: mensaje neutral y URL limpia.
+- Enlace público de recuperación con sesión activa: la pantalla pública tiene prioridad y
+  la sesión sigue válida después.
+
+También se ejecutaron los dos E2E previos de `e2e/web.spec.ts`, ambos aprobados. Total de
+la corrida: **7 pruebas E2E aprobadas**. El backend E2E usa `SIMULATED`: sin cuota de
+Gemini ni correos reales. Esto **no** prueba cookies entre Vercel y Render.
+
+Se documentó en `README.md` cómo ejecutar los E2E con el contenedor sin versionar la
+contraseña.
+
 ## 2026-11-30 — T24: borrados, navegación y textos veraces
 
 Borrar una práctica desde el historial la retira de la lista y vuelve a consultar las

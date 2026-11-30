@@ -73,4 +73,34 @@ test.describe("despliegue publicado", () => {
       await expect(page.getByRole("heading", { name: "Hola, Beta" })).toBeVisible({ timeout: 45_000 });
     } finally { await removeAccount(request, email); }
   });
+
+  test("una práctica de Gemini terminada ofrece solicitar retroalimentación", async ({ page, request }) => {
+    const email = await createAccount(request);
+    try {
+      const login = await request.post(`${apiBase}/auth/login`, { headers: secure, data: { email, password, platform: "web" } });
+      expect(login.ok()).toBeTruthy();
+      const { accessToken } = await login.json();
+      const scenarios = await request.get(`${apiBase}/scenarios`, { headers: { Authorization: `Bearer ${accessToken}` } });
+      const scenario = (await scenarios.json()).items[0];
+      const created = await request.post(`${apiBase}/practices`, {
+        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+        data: { clientRequestId: randomUUID(), scenarioId: scenario.id, difficulty: "EASY", customContext: {} },
+      });
+      expect(created.status()).toBe(201);
+      const practice = await created.json();
+      expect(practice.provider).toBe("GEMINI");
+      const finished = await request.post(`${apiBase}/practices/${practice.id}/finish`, { headers: { Authorization: `Bearer ${accessToken}` } });
+      expect(finished.ok()).toBeTruthy();
+      expect((await finished.json()).feedbackStatus).toBe("NOT_AVAILABLE");
+
+      await page.goto("/");
+      await page.getByRole("textbox", { name: "Correo electrónico", exact: true }).fill(email);
+      await page.getByLabel("Contraseña", { exact: true }).fill(password);
+      await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "Hola, Beta" })).toBeVisible({ timeout: 60_000 });
+      await page.goto(`/#/practicas/${practice.id}/resultado`);
+      await expect(page.getByRole("button", { name: "Solicitar retroalimentación", exact: true })).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByText(/se realizó con el simulador/)).toHaveCount(0);
+    } finally { await removeAccount(request, email); }
+  });
 });

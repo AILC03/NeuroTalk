@@ -10,7 +10,7 @@ import { BackHeader, Badge, Button, Card, Loading, Notice, Page, ui } from "../.
 import { colors } from "../../theme/tokens";
 import { practiceOriginLabel } from "./provider";
 import { FeedbackPanel } from "./FeedbackPanel";
-import { canRequestFeedback, canRetryFeedback, feedbackStatusLabel, isPendingFeedback } from "./feedback";
+import { canRequestFeedback, canRetryFeedback, feedbackStatusLabel, feedbackUnavailableBecauseSimulated, isPendingFeedback } from "./feedback";
 
 export function ResultScreen({ id, onHome, onRepeat, onConversation }: { id: string; onHome: () => void; onRepeat: (scenarioId: string) => void; onConversation: () => void }) {
   const remote = useRemote(() => api.result(id), [id]);
@@ -42,14 +42,14 @@ export function ResultScreen({ id, onHome, onRepeat, onConversation }: { id: str
       <Card><Text style={ui.heading}>Tu sesión, en un vistazo</Text><Text style={ui.body}>Participaste con {remote.data.practice.userMessageCount} {remote.data.practice.userMessageCount === 1 ? "mensaje" : "mensajes"} en este escenario.</Text><Text style={ui.muted}>El tiempo corresponde a intervalos de práctica y excluye las pausas registradas.</Text></Card>
 
       <Card>
-        <View style={ui.between}><Text style={ui.heading}>Retroalimentación</Text><Badge warning={!feedback}>{feedbackStatusLabel(status)}</Badge></View>
+        <View style={ui.between}><Text style={ui.heading}>Retroalimentación</Text><Badge warning={!feedback}>{feedbackStatusLabel(status, remote.data.practice.provider)}</Badge></View>
         {error ? <Notice error>{error}</Notice> : null}
         {feedback ? <FeedbackPanel feedback={feedback} /> : null}
-        {!feedback && canRequestFeedback(status) ? <>
+        {!feedback && canRequestFeedback(status, remote.data.practice.provider) ? <>
           <Text style={ui.muted}>Se genera solo cuando la solicitas. Usa la conversación de esta práctica; no hay puntuaciones ni diagnósticos.</Text>
           <Button title="Solicitar retroalimentación" loading={busy} onPress={() => void run(() => api.requestFeedback(id))} />
         </> : null}
-        {!feedback && status === "NOT_AVAILABLE" ? <Text style={ui.muted}>Esta práctica se realizó con el simulador, así que no hay retroalimentación del modelo real.</Text> : null}
+        {!feedback && feedbackUnavailableBecauseSimulated(status, remote.data.practice.provider) ? <Text style={ui.muted}>Esta práctica se realizó con el simulador, así que no hay retroalimentación del modelo real.</Text> : null}
         {!feedback && status === "INSUFFICIENT" ? <Text style={ui.muted}>No hay participación suficiente para evaluar. Necesitas al menos tres mensajes tuyos en la práctica.</Text> : null}
         {!feedback && waiting ? <>
           <Text style={ui.muted}>{remote.data.notice ?? "La retroalimentación se está generando."}</Text>

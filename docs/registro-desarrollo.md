@@ -1,5 +1,21 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T08: restauración, avisos y limpieza de la sesión privada
+
+`AuthProvider` ahora usa una generación de identidad: al iniciar o cerrar sesión se
+descartan respuestas de una sesión anterior, incluido un `PATCH` de perfil que llegue
+tarde. Al invalidarse la sesión se limpia la ruta privada, se desmonta la aplicación
+privada y se muestra un aviso según el motivo: cierre desde otra pestaña, cuenta
+eliminada, contraseña restablecida o sesión vencida. Una falla de red al restaurar ya
+no se presenta como contraseña incorrecta ni como sesión revocada.
+
+Se expone `refresh()` para volver a leer el perfil tras verificar el correo o revocar el
+consentimiento, y `clearNotice()` para descartar avisos al cambiar de pantalla.
+
+**Comprobaciones ejecutadas:** `npm run typecheck` sin errores, `npm test` con 34
+pruebas aprobadas (2 nuevas) y `npm run build:web` correcto. No se probó el
+comportamiento en dos pestañas reales; corresponde a T09.
+
 ## 2026-11-30 — T07: coordinación de sesión entre pestañas
 
 Se añadió `src/lib/sessionCoordinator.ts`: renovación serializada con Web Locks y aviso

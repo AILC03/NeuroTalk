@@ -34,8 +34,12 @@ const base = (() => {
 })();
 const http = createHttpClient({ baseUrl: base, web });
 const refreshKey = "neurotalk.refresh";
-const expiredListeners = new Set<() => void>();
-export function onSessionExpired(listener: () => void) { expiredListeners.add(listener); return () => { expiredListeners.delete(listener); }; }
+export type SessionEndReason = "logout" | "expired" | "deleted" | "reset";
+const expiredListeners = new Set<(reason?: SessionEndReason) => void>();
+export function onSessionExpired(listener: (reason?: SessionEndReason) => void) {
+  expiredListeners.add(listener);
+  return () => { expiredListeners.delete(listener); };
+}
 
 /** Coordinación entre pestañas: solo exclusión al renovar y avisos sin credenciales. */
 const coordinator = createSessionCoordinator();
@@ -49,13 +53,15 @@ const session = createSession({
     clear: () => SecureStore.deleteItemAsync(refreshKey),
   },
   onClear: clearPendingSends,
-  onExpired: () => { expiredListeners.forEach((listener) => listener()); coordinator.broadcast("expired"); },
+  onExpired: () => { expiredListeners.forEach((listener) => listener("expired")); coordinator.broadcast("expired"); },
 });
 // La sesión terminó en otra pestaña: descartar el estado local, sin reenviar el aviso.
-coordinator.subscribe(() => { void session.clear().then(() => expiredListeners.forEach((listener) => listener())); });
+coordinator.subscribe((reason) => {
+  void session.clear().then(() => expiredListeners.forEach((listener) => listener(reason)));
+});
 
 /** Avisa a las demás pestañas que la sesión ya no debe usarse. */
-export function notifySessionEnded(reason: "logout" | "expired" | "deleted" | "reset") { coordinator.broadcast(reason); }
+export function notifySessionEnded(reason: SessionEndReason) { coordinator.broadcast(reason); }
 
 async function request<T>(path: string, method = "GET", body?: unknown): Promise<T> {
   return http<T>(path, method, body, undefined);

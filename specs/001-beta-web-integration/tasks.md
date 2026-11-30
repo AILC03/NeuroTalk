@@ -114,12 +114,16 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     dentro de la pestaña y no afirma coordinación. 5 pruebas nuevas; la compatibilidad
     real en navegador queda para T09.
 
-- [ ] **T08 — Integrar restauración y limpieza de vistas privadas.**
+- [x] **T08 — Integrar restauración y limpieza de vistas privadas.**
   - Dependencias: T07.
   - RF: RF-06, RF-08–10, RF-17, RF-34, RF-49.
   - Pruebas: restauración, perfil de otra identidad, logout/borrado y navegación anterior.
   - **Hecho cuando:** AuthProvider ignora respuestas obsoletas, desmonta datos privados
     al invalidar y permite refrescar el perfil; cierre común con commit `feat`.
+  - **Cierre (30/11/2026):** generación de identidad en `AuthProvider`, avisos por motivo
+    de cierre remotamente notificado, limpieza de ruta privada y `refresh()` de perfil.
+    La restauración fallida ya no se presenta como sesión vencida. 2 pruebas nuevas;
+    34 aprobadas y exportación web correcta.
 
 - [ ] **T09 — Prueba web de sesión compartida.**
   - Dependencias: T08.

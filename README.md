@@ -64,13 +64,33 @@ Vercel debe construir el proyecto como sitio estático:
 
 La configuración `vercel.json` fija esas opciones y evita un despliegue como aplicación Node o archivo binario.
 
-En **Environment Variables** define:
+En **Settings > Environment Variables** define, al menos para Production:
 
 ```text
 EXPO_PUBLIC_API_URL=https://TU-BACKEND.onrender.com/api/v1
 ```
 
-Redespliega después de cambiar la URL. Esta variable es pública y debe apuntar al backend; nunca contenga `DATABASE_URL`, `JWT_ACCESS_SECRET` ni otra credencial.
+Después añade en el servicio del backend:
+
+```text
+CLIENT_ORIGINS=https://TU-SITIO.vercel.app
+```
+
+Ambos valores deben ser HTTPS y usar el dominio exacto. `CLIENT_ORIGINS` admite una lista separada por comas y no acepta `*` ni rutas, por ejemplo:
+
+```text
+CLIENT_ORIGINS=https://TU-SITIO.vercel.app,https://OTRO-DOMINIO.example
+```
+
+Esta variable pública del frontend solo puede contener la URL del backend. Nunca incluyas `DATABASE_URL`, `JWT_ACCESS_SECRET`, contraseñas ni cookies. Después de cambiar `EXPO_PUBLIC_API_URL`, usa **Deployments > Redeploy** para generar una exportación nueva; modificar la variable sin redesplegar deja el bundle anterior.
+
+Antes de probar el inicio de sesión:
+
+1. Abre `https://TU-BACKEND.onrender.com/api/v1/health`; debe responder `status: ok`.
+2. Comprueba en DevTools > Network que las solicitudes usan `https://TU-BACKEND.onrender.com/api/v1`, no `127.0.0.1` ni `localhost`.
+3. Comprueba que el origen mostrado por Vercel coincide exactamente con `CLIENT_ORIGINS`.
+
+Un mensaje “No se pudo conectar con NeuroTalk” puede indicar backend detenido, URL construida incorrectamente, red bloqueada o un problema HTTPS/CORS. Una respuesta `403 ORIGIN_NOT_ALLOWED` indica que falta el dominio de Vercel en `CLIENT_ORIGINS`. Las cookies compartidas entre dominios distintos requieren dominios propios o un proxy del mismo sitio; el comportamiento de autenticación con cookies Render/Vercel todavía no se considera probado de extremo a extremo.
 
 ## Estructura actual
 

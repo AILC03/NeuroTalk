@@ -372,7 +372,9 @@ Marca solo lo que hayas probado tú. Guarda capturas sin contraseñas ni datos p
 | Problema | Qué revisar |
 | --- | --- |
 | El navegador no abre la aplicación | Comprueba que Expo esté ejecutándose y utiliza la URL de su terminal. Los puertos de revisión no están garantizados después de reiniciar. |
-| No conecta con NeuroTalk | Verifica el backend y EXPO_PUBLIC_API_URL. Abrir la página no garantiza que la API esté funcionando. |
+| No conecta con NeuroTalk | Abre `/api/v1/health` en el navegador y verifica la URL de `EXPO_PUBLIC_API_URL`. En una visita publicada no uses `localhost` ni `127.0.0.1`: apuntarían a cada equipo visitante, no al servidor. Después de cambiar la variable, redespliega Vercel. |
+| Las solicitudes fallan por CORS/origen | Comprueba que `CLIENT_ORIGINS` del backend incluya exactamente `https://TU-SITIO.vercel.app`, sin ruta ni barra final. Reinicia el backend si cambiaste la variable. |
+| Health responde pero falla el acceso | Health solo indica que Express está activo. Revisa dominio HTTPS, PostgreSQL, migraciones y configuración de autenticación. |
 | La cuenta dejó de existir | Asegúrate de estar usando la misma base/configuración donde la creaste. La cuenta ficticia de una revisión anterior pudo haberse eliminado. |
 | Aparece error de origen | El origen exacto del frontend debe estar autorizado en CLIENT_ORIGINS del backend. No uses `*` ni cambies de puerto sin actualizarlo. |
 | Health dice ok pero falla el registro | Health solo confirma que el servidor está vivo; revisar conexión/migraciones PostgreSQL y configuración de autenticación. |

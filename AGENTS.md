@@ -1,5 +1,7 @@
 # Convenciones de NeuroTalk App
 
+
+
 - Alcance actual aprobado para Avance 2: **web**. Desarrollo/pruebas móviles pendientes. No iniciar Android Studio, emuladores ni herramientas nativas sin una nueva autorización explícita del usuario; el emulador congeló su equipo.
 
 - Código TypeScript/Expo para Android y web; nombres de código en inglés y documentación/textos en español.

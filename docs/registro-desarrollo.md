@@ -1,5 +1,26 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T29 y T30 cerradas: correo verificado y veredicto final
+
+Se creó una cuenta de prueba con el correo autorizado, se solicitó la verificación (202) y
+el responsable abrió el enlace desde el navegador. Comprobación independiente en el
+servidor: `GET /users/me` devolvió `emailVerifiedAt: true`, con los tres consentimientos en
+`beta-1`. La cuenta se eliminó después (204) y el acceso posterior respondió 401.
+
+Con Gemini, feedback, estadísticas, recuperación y verificación confirmados, se redactó
+`specs/001-beta-web-integration/validacion.md`: matriz de los 50 RF y 9 RNF con evidencia y
+resultado.
+
+**Veredicto: cumplida con observaciones.** Doce requisitos quedan parciales porque el
+entorno no permitió provocar esos estados (respaldo real, bloqueo del proveedor,
+`REPLY_SUPERSEDED`, participación insuficiente, límites de prácticas y mensajes, conflicto
+de idempotencia, segunda página de historial, estadísticas de SIMULATED y revocación real de
+IA). Tampoco hay pruebas Android, la cobertura de navegador es Edge headless y la auditoría
+mantiene alertas transitivas.
+
+No se declara la beta como producto publicable: es una entrega escolar verificada en sus
+recorridos principales.
+
 ## 2026-11-30 — T28 cerrada: sesión web verificada en producción
 
 Tras corregir `NODE_ENV=production` en Render, la cookie de refresh pasa a

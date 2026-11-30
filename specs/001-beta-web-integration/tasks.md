@@ -379,7 +379,7 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     ficticia creada y eliminada. Sigue siendo un solo navegador: repetir en navegador
     normal si se desea cobertura adicional.
 
-- [ ] **T29 — Gemini y correo reales autorizados.**
+- [x] **T29 — Gemini y correo reales autorizados.**
   - Dependencias: T27 y autorización explícita para cuota, correos y limpieza ficticia.
   - RF: RF-13–19, RF-22, RF-24, RF-35–40; RNF-09.
   - Pruebas: práctica Gemini, feedback con tres USER y enlaces desde correo recibido;
@@ -387,22 +387,25 @@ implementación, llamadas a producción o cambios del repositorio hermano.
   - **Hecho cuando:** se distingue turno real, feedback y entrega/confirmación de
     correo; cuentas de prueba limpiadas según autorización; cierre común con commit `docs`.
     Si solo se permite una parte, dividir la tarea, no certificar el resto.
-  - **Estado (30/11/2026): parcial y con avance.** Gemini real verificado en producción
-    (tres turnos `READY`, feedback `READY`, estadísticas correctas). Tras autorizar la IP en
-    Brevo, el correo de recuperación **llegó** y el cambio de contraseña se aplicó (el
-    acceso con la contraseña anterior devuelve 401). Falta confirmar por separado el correo
-    de **verificación**; es lo único que impide cerrar esta tarea.
+  - **Estado (30/11/2026): cerrada.** Gemini real verificado en producción (tres turnos
+    `READY`, feedback `READY`, estadísticas correctas). Tras autorizar la IP en Brevo, el
+    correo de recuperación llegó y el cambio de contraseña se aplicó (la anterior devuelve
+    401). El correo de **verificación** también se confirmó desde el navegador y el servidor
+    mostró `emailVerifiedAt: true`. La cuenta ficticia se eliminó (204) y el acceso
+    posterior respondió 401.
 
 
-- [ ] **T30 — Veredicto requisito por requisito y documentación final.**
+- [x] **T30 — Veredicto requisito por requisito y documentación final.**
   - Dependencias: T27–29 y cierre de todas las dudas aplicables.
   - RF: RF-01–50; RNF-01–09 y criterios de finalización de la spec.
   - Verificación: matriz de cada RF/RNF con prueba/evidencia y resultado, README/manual
     coherentes, commits de tareas disponibles y riesgos residuales explícitos.
   - **Hecho cuando:** se emite un veredicto sustentado sin pendientes obligatorios,
     sin afirmar prueba Android ni despliegue por exportar web; cierre común con commit `docs`.
-  - **Estado (30/11/2026): bloqueada.** T28 sigue abierta (sesión entre dominios) y T29
-    tiene el correo de verificación sin confirmar. No se emite veredicto favorable.
+  - **Cierre (30/11/2026):** `validacion.md` recorre los 50 RF y 9 RNF con evidencia y
+    resultado. Veredicto: **cumplida con observaciones**; 12 RF quedan parciales por estados
+    no provocables en el entorno, cobertura de un solo navegador, sin pruebas Android y
+    auditoría con alertas transitivas. Se documenta qué cerraría cada hueco.
 
 ## Estado de las autorizaciones
 

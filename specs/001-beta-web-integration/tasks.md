@@ -365,20 +365,19 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     moderadas, todas transitivas (zod, node-forge, minimatch, glob); se documentan sin
     forzar actualizaciones mayores.
 
-- [ ] **T28 — Cookies y sesión en el entorno objetivo.**
+- [x] **T28 — Cookies y sesión en el entorno objetivo.**
   - Dependencias: T27 y autorización explícita para cuenta ficticia/entorno real.
   - RF: RF-05–09; RNF-09.
   - Pruebas: navegador identificado, política de cookies, recarga, expiración y logout.
   - **Hecho cuando:** existe evidencia de navegador, no un recorrido con refresh de
     Android; si infraestructura bloquea el criterio, registrar el bloqueo sin marcar
     la tarea terminada; cierre común con commit `docs` solo al cumplirla.
-  - **Estado (30/11/2026): bloqueada por configuración e infraestructura.** Repetido con el
-    build nuevo (`index-9ea60b41…`): la cookie llega como `httponly; samesite=lax` **sin
-    `Secure`**, y el navegador no la guarda; la sesión no se restaura. Dos causas: Render no
-    emite atributos de producción (`NODE_ENV`) y el navegador bloquea cookies de terceros.
-    Evidencia en `docs/evidencias/2026-11-30-beta-web-produccion.md`. Requiere corregir
-    Render y usar dominio propio o proxy del mismo origen. `e2e/production.spec.ts` falla a
-    propósito mientras siga así.
+  - **Cierre (30/11/2026):** tras corregir `NODE_ENV=production` en Render, la cookie pasa a
+    `Path=/api/v1/auth; HttpOnly; Secure; SameSite=None`, el navegador la conserva y la
+    sesión **se restaura al recargar** el sitio publicado. Verificado con
+    `e2e/production.spec.ts` (2/2) en Edge headless contra Vercel y Render, con cuenta
+    ficticia creada y eliminada. Sigue siendo un solo navegador: repetir en navegador
+    normal si se desea cobertura adicional.
 
 - [ ] **T29 — Gemini y correo reales autorizados.**
   - Dependencias: T27 y autorización explícita para cuota, correos y limpieza ficticia.
@@ -392,7 +391,7 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     (tres turnos `READY`, feedback `READY`, estadísticas correctas). Tras autorizar la IP en
     Brevo, el correo de recuperación **llegó** y el cambio de contraseña se aplicó (el
     acceso con la contraseña anterior devuelve 401). Falta confirmar por separado el correo
-    de **verificación** y eliminar la cuenta de prueba, cuya contraseña cambió.
+    de **verificación**; es lo único que impide cerrar esta tarea.
 
 
 - [ ] **T30 — Veredicto requisito por requisito y documentación final.**

@@ -28,21 +28,20 @@ hallazgos de sesión se repitieron en ambos.
 | `POST /auth/register` con las tres aceptaciones | 201 |
 | `GET /users/me` | `emailVerifiedAt: null`; `PRIVACY_NOTICE`, `AI_PROCESSING` y `ADULT_DECLARATION` en `beta-1` |
 | `POST /auth/login` (`platform: "web"`) | 200; access token; refresh **solo** por cookie |
-| Atributos de `neurotalk_refresh` | `max-age=604800; path=/api/v1/auth; expires=…; httponly; samesite=lax` |
-| `Secure` | **Ausente** |
-| `SameSite` | **`Lax`**, no `None` |
-| Cookie guardada por el navegador desde Vercel | **Ninguna** |
-| Recarga del sitio | **Sesión no restaurada**, con el build anterior y con el nuevo |
+| Atributos de `neurotalk_refresh` (tras corregir `NODE_ENV` en Render) | `Path=/api/v1/auth; HttpOnly; Secure; SameSite=None` |
+| Cookie guardada por el navegador desde Vercel | **Sí** |
+| Recarga del sitio con el build nuevo | **Sesión restaurada** |
+| Recarga con el build anterior (antes de corregir `NODE_ENV`) | No se restauraba |
 | `DELETE /users/me` | 204; `POST /auth/login` posterior responde 401 |
 
-Conclusión: el fallo de sesión no proviene del frontend. Hay dos causas independientes:
+La corrección de `NODE_ENV=production` en Render fue determinante: la cookie pasó de
+`httponly; samesite=lax` (sin `Secure`) a `HttpOnly; Secure; SameSite=None`, y con ello el
+navegador la conservó y la renovación tras recargar funcionó.
 
-1. **Configuración del backend en Render:** `Secure` y `SameSite=None` solo se emiten con
-   `NODE_ENV=production`. Lo observado indica que el servicio no está en ese modo o que
-   ejecuta código anterior a la corrección de cookies.
-2. **Cookies de terceros:** el navegador descarta la cookie entre `vercel.app` y
-   `onrender.com`. Incluso con los atributos correctos, `SameSite=Lax` impide enviarla en
-   la renovación entre sitios.
+Comprobado con `e2e/production.spec.ts` contra el sitio publicado y el backend real, en Edge
+headless, con una cuenta ficticia creada y eliminada en la misma ejecución. Sigue siendo
+una prueba de **un** navegador: la política de cookies de terceros puede variar entre
+navegadores y configuraciones.
 
 ## Conversación y retroalimentación reales
 
@@ -83,14 +82,16 @@ posterior al arreglo no llegó a ejecutarse por el límite de autenticación. No
 
 ## Pendientes
 
-1. Configurar `NODE_ENV=production` en Render y confirmar que emite `Secure` y
-   `SameSite=None`.
-2. Resolver el bloqueo de cookies de terceros (dominio propio con API en subdominio, o
-   proxy del mismo origen) y repetir la restauración de sesión en navegador normal.
-3. Confirmar el correo de verificación tras el arreglo de Brevo y eliminar la cuenta de
-   prueba (`angellopez030404@gmail.com`), cuya contraseña cambió durante el recorrido.
-4. Registrar si el navegador probado fue headless, porque su política de cookies puede ser
-   más estricta que la de un usuario.
+1. Confirmar el correo de **verificación** en producción: la recuperación ya se confirmó,
+   pero el enlace de verificación no se probó después del arreglo de Brevo.
+2. Repetir la restauración de sesión en un navegador normal (no headless) y, si se desea,
+   registrar el resultado por navegador. La prueba actual usa Edge headless.
+3. Revisar legalmente el aviso de privacidad y publicarlo en una URL estable enlazada desde
+   el registro.
 
-`e2e/production.spec.ts` deja los dos casos de sesión **fallando a propósito** mientras no
-se cumplan; si el entorno mejora, pasarán sin cambios.
+La cuenta de prueba con el correo del responsable fue eliminada por él mismo; la prueba
+automatizada crea y borra sus propias cuentas ficticias.
+
+`e2e/production.spec.ts` ya **pasa** con este entorno. Si la configuración volviera a
+degradarse, la suite fallaría de nuevo.
+

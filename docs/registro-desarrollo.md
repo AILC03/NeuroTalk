@@ -1,5 +1,20 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T28 cerrada: sesión web verificada en producción
+
+Tras corregir `NODE_ENV=production` en Render, la cookie de refresh pasa a
+`Path=/api/v1/auth; HttpOnly; Secure; SameSite=None`. Con el build publicado de la beta, el
+navegador la conserva y **la sesión se restaura al recargar** el sitio.
+
+`e2e/production.spec.ts` (2/2) contra `neurotalk.vercel.app` y `neurotalkapi.onrender.com`
+verifica: emisión de la cookie con atributos correctos, ausencia del refresh en el cuerpo,
+login desde la interfaz publicada, restauración tras recarga y limpieza de la cuenta
+ficticia. Navegador: Edge headless. No es una prueba exhaustiva de todos los navegadores.
+
+El responsable eliminó su cuenta de prueba manualmente. Queda pendiente confirmar el
+**correo de verificación** en producción (la recuperación ya se confirmó) y la revisión
+legal del aviso de privacidad.
+
 ## 2026-11-30 — Cierre de la jornada: correo confirmado y estado real de la entrega
 
 El responsable autorizó la IP del servicio en Brevo y confirmó la llegada del **correo de

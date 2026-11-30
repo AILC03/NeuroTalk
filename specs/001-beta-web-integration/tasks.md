@@ -323,7 +323,7 @@ implementación, llamadas a producción o cambios del repositorio hermano.
 
 ## F. Regresión, evidencia y cierre
 
-- [ ] **T25 — Aislar las suites web y actualizar regresión.**
+- [x] **T25 — Aislar las suites web y actualizar regresión.**
   - Dependencias: T09, T10, T13–15, T18–24.
   - RF: RF-01–50; RNF-08–09.
   - Pruebas: separar UI con red controlada de integración; revisar guardias de
@@ -331,6 +331,12 @@ implementación, llamadas a producción o cambios del repositorio hermano.
   - **Hecho cuando:** comandos y entornos están documentados, integración no puede
     operar sobre datos no aislados y ningún test consume Gemini/Brevo reales;
     cierre común con commit `test`. Dividir por suite si excede el tamaño objetivo.
+  - **Cierre (30/11/2026):** `docs/pruebas-web.md` y `README.md` describen el entorno, el
+    contenedor y los límites. Se verificaron las tres guardias del backend (sin variable,
+    base sin `_test`, host remoto): todas impiden el arranque. `e2e/support.ts` unifica
+    alta y limpieza; se añadieron `test:e2e:web` y `test:e2e:session` porque el límite de
+    autenticación del backend hace fallar una corrida combinada. Ambas suites aprobaron
+    por separado con el backend en `SIMULATED`.
 
 - [ ] **T26 — Recorrido de accesibilidad y web estrecha.**
   - Dependencias: T25.

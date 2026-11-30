@@ -1,34 +1,6 @@
-import { test, expect, type Page, type APIRequestContext } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-
-const api = "http://localhost:3018/api/v1";
-const password = "Solo-E2E-Web-2026"; // Cuenta ficticia, nunca usar esta contraseña fuera de pruebas.
-async function registerAndLogin(page: Page, email: string, enter = false) {
-  await page.goto("/");
-  await page.getByRole("button", { name: "¿No tienes cuenta? Regístrate", exact: true }).click();
-  await page.getByRole("textbox", { name: "Nombre para mostrar", exact: true }).fill("Usuario Web");
-  await page.getByRole("textbox", { name: "Correo electrónico", exact: true }).fill(email);
-  await page.getByLabel("Contraseña", { exact: true }).fill(password);
-  for (const label of ["Aviso de privacidad (beta-1)", "Procesamiento con IA", "Mayoría de edad"]) {
-    const checkbox = page.getByRole("checkbox", { name: label, exact: true });
-    await checkbox.click();
-    await expect(checkbox).toHaveAttribute("aria-checked", "true");
-  }
-  await page.getByRole("button", { name: "Crear cuenta", exact: true }).click();
-  await expect(page.getByText(/Cuenta creada/)).toBeVisible();
-  await page.getByLabel("Contraseña", { exact: true }).fill(password);
-  if (enter) await page.getByLabel("Contraseña", { exact: true }).press("Enter");
-  else await page.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Hola, Usuario" })).toBeVisible();
-}
-async function cleanup(request: APIRequestContext, email: string) {
-  const response = await request.post(`${api}/auth/login`, { headers: { Origin: "http://localhost:8088", "X-CSRF-Token": "1" }, data: { email, password, platform: "web" } });
-  if (response.status() === 401) return; // Cuenta eliminada desde la propia interfaz o registro que no llegó a completarse.
-  expect(response.ok()).toBeTruthy();
-  const credentials = await response.json();
-  const removed = await request.delete(`${api}/users/me`, { headers: { Authorization: `Bearer ${credentials.accessToken}` }, data: { password } });
-  expect(removed.status()).toBe(204);
-}
+import { cleanup, password, registerAndLogin, signUp } from "./support";
 
 test("escritorio: recorrido completo, Atrás/Adelante, recarga, borrado y cuenta", async ({ page, request }, testInfo) => {
   const email = `web-e2e-${randomUUID()}@example.test`;

@@ -32,17 +32,22 @@ npm run build:web
 
 ### Pruebas E2E web
 
-`npm run test:e2e` arranca el backend aislado y Expo Web. El backend **se niega a
-iniciar** sin una base local dedicada con sufijo `_test`; no usa la base de desarrollo ni
-Supabase.
+`npm run test:e2e:web` y `npm run test:e2e:session` arrancan el backend aislado y Expo Web.
+El backend **se niega a iniciar** sin una base local dedicada con sufijo `_test`; no usa la
+base de desarrollo ni Supabase.
 
 ```powershell
 # La contraseña vive en el contenedor; no se versiona ni se escribe en .env.
 $pw = ((docker inspect neurotalk-test-db --format '{{range .Config.Env}}{{println .}}{{end}}') |
   Where-Object { $_ -like 'POSTGRES_PASSWORD=*' }) -replace '^POSTGRES_PASSWORD=',''
 $env:TEST_DATABASE_URL = "postgresql://neurotalk:$([uri]::EscapeDataString($pw.Trim()))@127.0.0.1:55432/neurotalk_test"
-npm run test:e2e
+npm run test:e2e:web
+npm run test:e2e:session
 ```
+
+Cada comando levanta su propio backend: el límite de autenticación (30 por IP cada 15
+minutos) puede hacer fallar una corrida combinada de ambas suites. Detalle y límites en
+[docs/pruebas-web.md](docs/pruebas-web.md).
 
 El contenedor `neurotalk-test-db` (imagen `postgres:18-alpine`, puerto `55432`) debe estar
 iniciado: `docker start neurotalk-test-db`. Las migraciones se aplican una vez con

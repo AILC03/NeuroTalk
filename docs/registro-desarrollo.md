@@ -1,5 +1,21 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T25: suites E2E separadas y aislamiento verificado
+
+Se comprobaron las tres guardias del backend de pruebas: sin `TEST_DATABASE_URL`, con una
+base sin sufijo `_test` y con un host remoto, el arranque se detiene con mensaje explícito.
+El servidor E2E solo usa la base local del contenedor y corre en `SIMULATED`: no consume
+Gemini ni envía correos.
+
+`e2e/support.ts` concentra alta, acceso y limpieza de cuentas ficticias; `e2e/web.spec.ts`
+lo reutiliza. Se añadieron los comandos `test:e2e:web` y `test:e2e:session`, porque el
+backend limita las rutas de autenticación a 30 solicitudes por IP cada 15 minutos y una
+corrida combinada agota el cupo con el alta de cuentas.
+
+**Resultados reales:** `test:e2e:web` 2/2 aprobadas y `test:e2e:session` 5/5 aprobadas,
+cada una con su propio backend. La corrida combinada **no** se declara estable por ese
+límite del backend; queda documentado en `docs/pruebas-web.md`.
+
 ## 2026-11-30 — T09: sesión compartida en dos pestañas (E2E real)
 
 Se habilitó el entorno E2E con el contenedor Docker `neurotalk-test-db`

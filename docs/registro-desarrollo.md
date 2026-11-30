@@ -1,5 +1,21 @@
 # Registro de desarrollo del cliente
 
+## 2026-11-30 — T22: historial incremental con filtros
+
+El historial dejó de descargar todas las páginas al abrir la pestaña. Ahora solicita la
+primera página con filtros de proveedor y periodo, pagina con el cursor del servidor y
+deduplica por identificador. Cada cambio de filtro reinicia la lista y las respuestas de
+una consulta anterior se descartan. El periodo inicial se calcula en la zona horaria del
+perfil (`periodFrom`). Las tarjetas indican «Con retroalimentación» a partir de
+`hasFeedback`, sin solicitar el contenido de cada práctica.
+
+La pestaña de progreso sigue usando la agregación en cliente hasta T23, cuando se
+reemplazará por `/statistics`.
+
+**Comprobaciones ejecutadas:** `npm run typecheck` sin errores, `npm test` con 56
+pruebas aprobadas (3 nuevas) y `npm run build:web` correcto. No se cargó historial real
+ni se probó el cambio de filtros en navegador.
+
 ## 2026-11-30 — T21: observaciones con evidencia textual
 
 `FeedbackPanel` presenta la retroalimentación `READY`: resumen, fortalezas, aspectos por

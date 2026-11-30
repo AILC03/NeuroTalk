@@ -279,12 +279,16 @@ implementación, llamadas a producción o cambios del repositorio hermano.
     HTML ejecutable. Indica `fallbackUsed` y recuerda que no es evaluación clínica. Un
     READY no ofrece regenerar ni editar.
 
-- [ ] **T22 — Historial incremental y filtros.**
+- [x] **T22 — Historial incremental y filtros.**
   - Dependencias: T04, T05, T08.
   - RF: RF-41–42, RF-44, RF-47.
   - Pruebas: cursor, deduplicación, cambio de filtros, rango inválido y respuesta tardía.
   - **Hecho cuando:** se cargan páginas bajo demanda sin descargar todo ni mezclar
     filtros; hasFeedback se muestra sin consultas por fila; cierre común con commit `feat`.
+  - **Cierre (30/11/2026):** el historial pagina con «Cargar más», deduplica por id y
+    descarta respuestas de un filtro anterior. Filtra por proveedor y periodo calculado
+    en la zona del perfil; las tarjetas indican si existe retroalimentación sin cargarla.
+    3 pruebas nuevas del cálculo de periodo.
 
 - [ ] **T23 — Estadísticas autoritativas.**
   - Dependencias: T22.

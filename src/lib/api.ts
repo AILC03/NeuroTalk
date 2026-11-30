@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
-import type { CreatePractice, FeedbackView, Message, Page, Practice, PracticeResult, Reply, Scenario, SentMessage, UserConsent } from "./types";
+import type { CreatePractice, FeedbackView, Message, Page, Practice, PracticeFilters, PracticeResult, Reply, Scenario, SentMessage, UserConsent } from "./types";
 import { clearPendingSends, uncertainSends } from "./pending";
 import { ApiError, createHttpClient } from "./http";
 import { createSession } from "./session";
@@ -96,8 +96,11 @@ export const api = {
   scenario: (id: string) => authorized<Scenario>(`/scenarios/${id}`),
   createPractice: (input: CreatePractice) => authorized<Practice>("/practices", "POST", input),
   practice: (id: string) => authorized<Practice>(`/practices/${id}`),
-  practices: (options: { scope?: "unfinished"; status?: "COMPLETED"; cursor?: string } = {}) => {
-    const params = new URLSearchParams({ limit: "20", ...options });
+  practices: (options: PracticeFilters & { cursor?: string; limit?: number } = {}) => {
+    const params = new URLSearchParams({ limit: String(options.limit ?? 20) });
+    for (const [key, value] of Object.entries(options)) {
+      if (key !== "limit" && value !== undefined && value !== "") params.set(key, String(value));
+    }
     return authorized<Page<Practice>>(`/practices?${params}`);
   },
   async messages(id: string): Promise<Message[]> {

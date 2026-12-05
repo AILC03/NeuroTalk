@@ -1,8 +1,52 @@
-# NeuroTalk App
+<div align="center">
 
-Cliente React Native + Expo SDK 58 + TypeScript. **Entrega del Avance 2: web; desarrollo y pruebas móviles pospuestos por decisión del responsable. No iniciar emuladores para esta etapa.** Recorrido: registro/login → inicio → biblioteca → detalle → configuración → chat simulado → resultado. Incluye prácticas pendientes, pausa/reanudación, historial, actividad descriptiva y perfil/borrado.
+# NeuroTalk
 
-Este directorio ya es un repositorio Git local independiente (`main`), sin commits ni remoto. La documentación principal está en el repositorio hermano `neurotalk-api/docs`; al publicar repositorios separados, sustituir esta referencia por el enlace al remoto correspondiente.
+**Simulador inteligente para practicar la comunicación en distintos escenarios.**
+
+<img src="https://img.shields.io/badge/Beta%20web-2F855A?style=flat-square" alt="Beta web">
+<img src="https://img.shields.io/badge/React%20Native-087EA4?style=flat-square&logo=react&logoColor=white" alt="React Native">
+<img src="https://img.shields.io/badge/Expo-303030?style=flat-square&logo=expo&logoColor=white" alt="Expo">
+<img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
+<img src="https://img.shields.io/badge/Gemini-4285F4?style=flat-square&logo=googlegemini&logoColor=white" alt="Gemini">
+
+[Demo web](https://neurotalk.vercel.app) · [Backend](https://github.com/AILC03/NeuroTalkAPI) · [Funciones](#funcionalidades) · [Instalación](#ejecutar)
+
+</div>
+
+---
+
+## Acerca del proyecto
+
+NeuroTalk es un proyecto académico de Ingeniería en Sistemas Computacionales orientado a practicar la comunicación mediante escenarios conversacionales. La aplicación permite configurar prácticas, conversar con un personaje generado por IA y recibir retroalimentación basada en la sesión.
+
+> [!IMPORTANT]
+> Beta académica web: los recorridos principales fueron verificados el 30/11/2026, con observaciones. No es un producto listo para distribución general; Android no ha sido validado.
+
+## Funcionalidades
+
+| Módulo | Alcance de la beta |
+| --- | --- |
+| Acceso | Registro, inicio de sesión y consentimientos |
+| Escenarios | Biblioteca, búsqueda y configuración de dificultad |
+| Prácticas | Chat con Gemini, pausa, reanudación y cierre |
+| Retroalimentación | Fortalezas y aspectos por practicar, basados en evidencia |
+| Actividad | Historial y estadísticas descriptivas |
+| Cuenta | Perfil, recuperación, verificación de correo y eliminación |
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+  A[Expo Web / Vercel] -->|REST| B[API Express / Render]
+  B --> C[(PostgreSQL / Supabase)]
+  B --> D[Gemini]
+  B --> E[Brevo]
+```
+
+## Documentación
+
+La API y la documentación técnica principal están en [NeuroTalkAPI](https://github.com/AILC03/NeuroTalkAPI). Consulta también la [validación de la beta](specs/001-beta-web-integration/validacion.md) y el [registro de desarrollo](docs/registro-desarrollo.md).
 
 Referencia visual: [mockups de Figma](https://www.figma.com/design/P7wjpTYJINhpmZRa1KscxP/Untitled?node-id=0-1), revisados en navegador. Se conservan verde/crema, tarjetas y jerarquía móvil; en escritorio se adapta a navegación lateral. No se afirma coincidencia pixel-perfect ni se copian cifras/feedback de ejemplo como datos reales.
 
@@ -20,9 +64,9 @@ npm ci
 npm run web
 ```
 
-Web usa localhost y CLIENT_ORIGINS debe coincidir con el puerto de Expo. Ver `neurotalk-api/docs/desarrollo-local.md` para autenticación y cookies. El código compartido para móvil se conserva para una etapa futura, sin validación ni instalación nativa aprobada.
+Web usa localhost y CLIENT_ORIGINS debe coincidir con el puerto de Expo. Ver [la guía local del backend](https://github.com/AILC03/NeuroTalkAPI/blob/main/docs/desarrollo-local.md) para autenticación y cookies. El código compartido para móvil se conserva para una etapa futura, sin validación ni instalación nativa aprobada.
 
-Comprobaciones: typecheck, pruebas unitarias y E2E web aisladas sobre PostgreSQL, y exportación web (ver registro). Las pruebas de navegador a 390 px **no son pruebas Android**. La auditoría bajó de 22 a **15 alertas altas**, pendientes antes de publicar: braces y node-forge aún no tienen parche npm publicado según la revisión. Ver el informe; no se aplicaron degradaciones forzadas del SDK.
+Según el [registro del 30/11](docs/registro-desarrollo.md), se verificaron typecheck, exportación web, 59 pruebas unitarias y 9 E2E locales por suite. Las pruebas de navegador a 390 px **no son pruebas Android**. La auditoría de esa fecha mantenía 3 alertas altas y 4 moderadas transitivas; consulta el informe de seguridad antes de distribuir.
 
 ```powershell
 npm run typecheck
@@ -58,7 +102,7 @@ pestañas, enlaces públicos y sesión compartida). Los E2E usan Edge headless, 
 1366×900 y 390×844. **No son pruebas Android.** El backend E2E corre en modo `SIMULATED`:
 no consume cuota de Gemini ni envía correos reales.
 
-## Pantallas del Avance 2
+## Pantallas del prototipo anterior (Avance 2)
 
 - Registro e inicio de sesión.
 - Inicio y perfil básico, cerrar sesión/eliminar cuenta.
@@ -69,9 +113,9 @@ no consume cuota de Gemini ni envía correos reales.
 - Pausa, reanudación y resultado básico, sin retroalimentación inventada.
 - Confirmaciones de borrado y estados vacíos/carga/error.
 
-El historial y los indicadores iniciales usan datos guardados: se recorren todas las páginas de prácticas finalizadas, no se estiman totales desde una sola página. La agregación actual vive en cliente; un endpoint estadístico escalable, correo y feedback personalizado siguen pendientes. Nunca se muestran porcentajes de supuesta mejora comunicativa.
+En el Avance 2, la agregación de indicadores vivía en el cliente. La beta posterior incorpora estadísticas, correo y feedback mediante la API. Nunca se muestran porcentajes de supuesta mejora comunicativa.
 
-## Integración prevista
+## Integración y configuración
 
 - API REST `/api/v1` de Express en Render.
 - Web exportada desde Expo a Vercel; Android mediante Expo en desarrollo y distribución de prueba por definir.
@@ -117,7 +161,7 @@ Antes de probar el inicio de sesión:
 2. Comprueba en DevTools > Network que las solicitudes usan `https://TU-BACKEND.onrender.com/api/v1`, no `127.0.0.1` ni `localhost`.
 3. Comprueba que el origen mostrado por Vercel coincide exactamente con `CLIENT_ORIGINS`.
 
-Un mensaje “No se pudo conectar con NeuroTalk” puede indicar backend detenido, URL construida incorrectamente, red bloqueada o un problema HTTPS/CORS. Una respuesta `403 ORIGIN_NOT_ALLOWED` indica que falta el dominio de Vercel en `CLIENT_ORIGINS`. Las cookies compartidas entre dominios distintos requieren dominios propios o un proxy del mismo sitio; el comportamiento de autenticación con cookies Render/Vercel todavía no se considera probado de extremo a extremo.
+Un mensaje “No se pudo conectar con NeuroTalk” puede indicar backend detenido, URL construida incorrectamente, red bloqueada o un problema HTTPS/CORS. Una respuesta `403 ORIGIN_NOT_ALLOWED` indica que falta el dominio de Vercel en `CLIENT_ORIGINS`. La restauración de sesión entre Render y Vercel se verificó en Edge headless el 30/11/2026 tras corregir la configuración de cookies; no implica compatibilidad con todos los navegadores. Consulta el registro de desarrollo.
 
 ## Estructura actual
 
@@ -132,4 +176,4 @@ src/hooks/            carga de recursos
 tests/                lógica pura de actividad y formato
 ```
 
-Cada carpeta de código propio en src tiene README. Las pantallas usan rutas hash (`#/inicio`, `#/practicar`, `#/practicas/<id>`); Atrás/Adelante y recarga conservan la ruta con sesión válida. No hay datos personales ni tokens en esas direcciones. Cerrar una pestaña no garantiza pausa inmediata; el backend aplica inactividad a 15 minutos. La interfaz identifica explícitamente respuestas simuladas y feedback no disponible.
+Cada carpeta de código propio en src tiene README. Las pantallas usan rutas hash (`#/inicio`, `#/practicar`, `#/practicas/<id>`); Atrás/Adelante y recarga conservan la ruta con sesión válida. No hay datos personales ni tokens en esas direcciones. Cerrar una pestaña no garantiza pausa inmediata; el backend aplica inactividad a 15 minutos. La interfaz distingue respuestas simuladas y muestra el estado del feedback cuando no está disponible.
